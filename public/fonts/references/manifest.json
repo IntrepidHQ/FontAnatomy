@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-04T20:38:16.134Z",
+  "kind": "base-derived reinterpretation",
+  "fonts": [
+    {
+      "id": "locatro",
+      "family": "Craydl Locatro Study",
+      "base": "bodoni-moda",
+      "bytes": 68612,
+      "proof": true,
+      "release": false,
+      "blockers": [
+        "Basic Latin + . , -",
+        "Production punctuation",
+        "Latin-1 accents",
+        "Release coverage ≥ 260 glyphs",
+        "Kerning ≥ 300 pairs",
+        "GPOS positioning",
+        "GSUB features",
+        "Underline and metadata"
+      ]
+    },
+    {
+      "id": "primal-sailor",
+      "family": "Craydl Primal Study",
+      "base": "bodoni-moda",
+      "bytes": 38236,
+      "proof": true,
+      "release": false,
+      "blockers": [
+        "Basic Latin + . , -",
+        "Production punctuation",
+        "Latin-1 accents",
+        "Release coverage ≥ 260 glyphs",
+        "Kerning ≥ 300 pairs",
+        "GPOS positioning",
+        "GSUB features",
+        "Underline and metadata"
+      ]
+    },
+    {
+      "id": "vogun",
+      "family": "Craydl Vogun Study",
+      "base": "inter",
+      "bytes": 31144,
+      "proof": true,
+      "release": false,
+      "blockers": [
+        "Basic Latin + . , -",
+        "Production punctuation",
+        "Latin-1 accents",
+        "Release coverage ≥ 260 glyphs",
+        "Kerning ≥ 300 pairs",
+        "GPOS positioning",
+        "GSUB features",
+        "Underline and metadata"
+      ]
+    },
+    {
+      "id": "armored",
+      "family": "Craydl Armored Study",
+      "base": "instrument-serif",
+      "bytes": 87288,
+      "proof": true,
+      "release": false,
+      "blockers": [
+        "Basic Latin + . , -",
+        "Production punctuation",
+        "Latin-1 accents",
+        "Release coverage ≥ 260 glyphs",
+        "Kerning ≥ 300 pairs",
+        "GPOS positioning",
+        "GSUB features",
+        "Underline and metadata"
+      ]
+    },
+    {
+      "id": "monoblock",
+      "family": "Craydl Monoblock Study",
+      "base": "inter",
+      "bytes": 31204,
+      "proof": true,
+      "release": false,
+      "blockers": [
+        "Basic Latin + . , -",
+        "Production punctuation",
+        "Latin-1 accents",
+        "Release coverage ≥ 260 glyphs",
+        "Kerning ≥ 300 pairs",
+        "GPOS positioning",
+        "GSUB features",
+        "Underline and metadata"
+      ]
+    }
+  ]
+}

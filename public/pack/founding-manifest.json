@@ -1,0 +1,201 @@
+{
+  "pack": "Founding Pack",
+  "packId": "founding",
+  "version": "0.1",
+  "generatedAt": "2026-12-04T22:03:04.258Z",
+  "format": "OpenType/CFF (OTF)",
+  "unitsPerEm": 1000,
+  "charactersPerFont": 65,
+  "glyphsPerFont": 66,
+  "kerningPairsPerFont": 26,
+  "qaPolicy": "PROOF gate passes; RELEASE gate requires 260+ glyphs, Latin-1, punctuation, 300+ kern pairs, GPOS/GSUB and metadata.",
+  "releaseEligible": false,
+  "fonts": [
+    {
+      "file": "Craydl-Founding-Kessel-Regular.otf",
+      "family": "Craydl Kessel",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 21404,
+      "base": "funnel-display",
+      "sha256": "a9d4bfbaf77a377245d8186eaa5c223502568651f29f681fd527703b42d254b2",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Founding-Vellum-Regular.otf",
+      "family": "Craydl Vellum",
+      "style": "Regular",
+      "weight": 500,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 49732,
+      "base": "instrument-serif",
+      "sha256": "f88f4b34d42bc3a3d54a7c694f8cca5575e9e1fec8659317afae4b753c558c36",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Founding-Corso-Bold.otf",
+      "family": "Craydl Corso",
+      "style": "Bold",
+      "weight": 800,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 27264,
+      "base": "syne",
+      "sha256": "bace3da0020c9dc2912a3980c39046d0489374b657adcae77b41c355b011fc54",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Founding-Quarto-Regular.otf",
+      "family": "Craydl Quarto",
+      "style": "Regular",
+      "weight": 500,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 36976,
+      "base": "bodoni-moda",
+      "sha256": "99991ea47b4da3a714f40d404acc34f6eaca432437790b4de34bf249e1fdf7b6",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Founding-Miel-Bold.otf",
+      "family": "Craydl Miel",
+      "style": "Bold",
+      "weight": 800,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 63164,
+      "base": "nunito-sans",
+      "sha256": "fb47846082cec0e738bb505ebc9fadccbfc55f23304dbccf980d985bae2d54e2",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Founding-Vantage-BoldItalic.otf",
+      "family": "Craydl Vantage",
+      "style": "Bold Italic",
+      "weight": 800,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 20388,
+      "base": "anybody",
+      "sha256": "42a49122e7c6406625ecd2657138c3e702100645fbd3be556012d9b71e8c3381",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+/* Craydl reinterpretation proofs for the inspiration library. */
+
+@font-face {
+  font-family: 'Craydl Locatro Study';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/references/Craydl-locatro.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Craydl Primal Study';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/references/Craydl-primal-sailor.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Craydl Vogun Study';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/references/Craydl-vogun.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Craydl Armored Study';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/references/Craydl-armored.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Craydl Monoblock Study';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/references/Craydl-monoblock.otf') format('opentype');
+}

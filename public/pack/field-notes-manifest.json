@@ -1,0 +1,201 @@
+{
+  "pack": "Field Notes",
+  "packId": "field-notes",
+  "version": "0.1",
+  "generatedAt": "2026-12-04T22:03:04.258Z",
+  "format": "OpenType/CFF (OTF)",
+  "unitsPerEm": 1000,
+  "charactersPerFont": 65,
+  "glyphsPerFont": 66,
+  "kerningPairsPerFont": 26,
+  "qaPolicy": "PROOF gate passes; RELEASE gate requires 260+ glyphs, Latin-1, punctuation, 300+ kern pairs, GPOS/GSUB and metadata.",
+  "releaseEligible": false,
+  "fonts": [
+    {
+      "file": "Craydl-Field-Cairn-Regular.otf",
+      "family": "Craydl Cairn",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 55712,
+      "base": "instrument-serif",
+      "sha256": "982df93a5c7b617304f185e6d848004a00660e6cc2fe28bf0b63092335a86520",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Field-Fathom-Regular.otf",
+      "family": "Craydl Fathom",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 37556,
+      "base": "bodoni-moda",
+      "sha256": "4b83daeb43e98d808d706d209701cdad315ea71c41047e19daf72b06d621ae58",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Field-Larkspur-Regular.otf",
+      "family": "Craydl Larkspur",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 67884,
+      "base": "nunito-sans",
+      "sha256": "dca1539693512607288c97e3dab49bda5e35c77b85e2c4384c0b1d1d286f8aa5",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Field-Quarry-Bold.otf",
+      "family": "Craydl Quarry",
+      "style": "Bold",
+      "weight": 700,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 20240,
+      "base": "anybody",
+      "sha256": "9b426c2530a38447b6908be9b2c7abfb6e244ef362918a3dad39b5d701e383a9",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Field-Drift-Regular.otf",
+      "family": "Craydl Drift",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 56336,
+      "base": "instrument-serif",
+      "sha256": "a4d8899aba8bbb3e575cdb38b0db50dee904bd3b1d6cedcd3fd9880b5ba414f1",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Field-Mossbank-Regular.otf",
+      "family": "Craydl Mossbank",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 33728,
+      "base": "bricolage-grotesque",
+      "sha256": "6ad58aad1d590bf6a59d8e4998895a9a61c3b479628037c4b620d199c0904716",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    }
+  ]
+}

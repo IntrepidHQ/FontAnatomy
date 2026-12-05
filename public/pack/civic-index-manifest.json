@@ -1,0 +1,201 @@
+{
+  "pack": "Civic Index",
+  "packId": "civic-index",
+  "version": "0.1",
+  "generatedAt": "2026-12-04T22:03:04.258Z",
+  "format": "OpenType/CFF (OTF)",
+  "unitsPerEm": 1000,
+  "charactersPerFont": 65,
+  "glyphsPerFont": 66,
+  "kerningPairsPerFont": 26,
+  "qaPolicy": "PROOF gate passes; RELEASE gate requires 260+ glyphs, Latin-1, punctuation, 300+ kern pairs, GPOS/GSUB and metadata.",
+  "releaseEligible": false,
+  "fonts": [
+    {
+      "file": "Craydl-Civic-Marrowfield-Regular.otf",
+      "family": "Craydl Marrowfield",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 30656,
+      "base": "inter",
+      "sha256": "24e4fc9408b9c60bb2572ad9d1c8aa3122c7e4c0865e2423adfcb490c64dcd85",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Civic-Tramline-Regular.otf",
+      "family": "Craydl Tramline",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 20420,
+      "base": "anybody",
+      "sha256": "b6483b6b549b74beac84d576efe7062b92b85e20991ff3bcdb000c9f2e43033b",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Civic-Bulletin-Regular.otf",
+      "family": "Craydl Bulletin",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 37384,
+      "base": "bodoni-moda",
+      "sha256": "abd4c9c90e2c94969e544c00a6ff74dae2ccf044f60533225dfbafb0e34ecf4b",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Civic-Kiosk-Bold.otf",
+      "family": "Craydl Kiosk",
+      "style": "Bold",
+      "weight": 700,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 27112,
+      "base": "syne",
+      "sha256": "db2fae96ead53768cbab4d79ec20bdaa7186e2f0f44541f04fa4641b2aef9be6",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Civic-Siren-Regular.otf",
+      "family": "Craydl Siren",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 21400,
+      "base": "funnel-display",
+      "sha256": "451af72b5ec4c344d3365c5fdc45c4c56fecafeea394e63f91ff24c86ee6af57",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    },
+    {
+      "file": "Craydl-Civic-Relay-Regular.otf",
+      "family": "Craydl Relay",
+      "style": "Regular",
+      "weight": 400,
+      "glyphs": 66,
+      "characters": 65,
+      "kernPairs": 26,
+      "bytes": 30708,
+      "base": "inter",
+      "sha256": "7edc285ede070d0ba41e0a37e2bb9b1d7e7dfb5ca3dbaddcb2a870548c29a8e6",
+      "kerningApplied": true,
+      "hasLowercase": true,
+      "familyMatches": true,
+      "styleMatches": true,
+      "qa": {
+        "proofEligible": true,
+        "releaseEligible": false,
+        "score": 11,
+        "blockers": [
+          "Basic Latin + . , -",
+          "Production punctuation",
+          "Latin-1 accents",
+          "Release coverage ≥ 260 glyphs",
+          "Kerning ≥ 300 pairs",
+          "GPOS positioning",
+          "GSUB features",
+          "Underline and metadata"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+/* Craydl variable builds — compiled from OFL bases with fixed Craydl DNA.
+   These are derivative families, renamed and modified. See OFL attribution. */
+@font-face {
+  font-family: 'Craydl Kessel Variable';
+  src: url('/fonts/variable/Craydl-Kessel-Variable.otf') format('opentype');
+  font-weight: 300 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Craydl Vantage Variable';
+  src: url('/fonts/variable/Craydl-Vantage-Variable.otf') format('opentype');
+  font-weight: 300 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Craydl Quarto Variable';
+  src: url('/fonts/variable/Craydl-Quarto-Variable.otf') format('opentype');
+  font-weight: 400 900;
+  font-display: swap;
+}

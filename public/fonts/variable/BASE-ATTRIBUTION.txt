@@ -1,0 +1,17 @@
+Craydl variable derivative families
+===================================
+
+Craydl Kessel Variable — based on Funnel Display
+Copyright 2023 The Funnel Project Authors
+SIL Open Font License 1.1
+
+Craydl Vantage Variable — based on Anybody
+Copyright 2020 The Anybody Project Authors
+SIL Open Font License 1.1
+
+Craydl Quarto Variable — based on Bodoni Moda
+Copyright 2020 The Bodoni Moda Project Authors
+SIL Open Font License 1.1
+
+The bases are renamed and modified. The full OFL text is distributed with the
+Craydl beta packs in OFL.txt. This is not a legal clearance.
