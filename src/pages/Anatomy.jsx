@@ -8,7 +8,7 @@ import {
   PARAMETER_ANATOMY,
   PART_CARDS,
 } from '../data/anatomy.js'
-import { Button, Eyebrow, Segmented } from '../components/Ui.jsx'
+import { Button, Eyebrow } from '../components/Ui.jsx'
 import { BASE_FONTS } from '../engine/base-fonts.js'
 import { StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
 import { AnnotatedSpecimen } from '../components/AnnotatedSpecimen.jsx'
@@ -59,7 +59,6 @@ export default function Anatomy() {
         <section className="anatomy-font-picker" aria-labelledby="anatomy-font-title">
           <div className="anatomy-section-head">
             <div><p className="eyebrow" id="anatomy-font-title">THE GOOGLE SET</p><span>Every Google base, shown in its own outline.</span></div>
-            <Segmented label="Sans or serif specimen" size="sm" value={fontId === 'inter' ? 'inter' : fontId === 'libre-baskerville' ? 'libre-baskerville' : 'other'} onChange={(value) => { if (value === 'inter' || value === 'libre-baskerville') setFontId(value) }} options={[{ value: 'inter', label: 'Inter' }, { value: 'libre-baskerville', label: 'Baskerville' }]} />
           </div>
           <div className="anatomy-font-options" role="group" aria-label="Choose a Google font specimen">
             {ANATOMY_FONTS.map((entry) => (
@@ -75,7 +74,7 @@ export default function Anatomy() {
         <section className="anatomy-metrics-panel" aria-labelledby="metrics-title">
           <div className="anatomy-section-head">
             <div><p className="eyebrow" id="metrics-title">THE VERTICAL FRAME</p><span>Every letter sits inside these lines.</span></div>
-            <span className="anatomy-panel-note">Proof font · live generated OTF</span>
+            <span className="anatomy-panel-note">Drawn vertical frame · proof engine</span>
           </div>
           <div className="anatomy-metrics-stage">
             <div className="anatomy-metrics-word" style={{ fontFamily: specimenFont }}>Handgloves</div>
@@ -87,7 +86,8 @@ export default function Anatomy() {
           </div>
           <p className="anatomy-metrics-note">
             The baseline is not a drawn line in the font; it is the coordinate that all sitting letters share.
-            The ascender and descender lines belong to the font metrics. Curved letters overshoot the baseline,
+            These lines mark where the proof engine draws the letters — ascenders to 720, descenders to −180.
+            The font itself declares ascender 750 and descender −250. Curved letters overshoot the baseline,
             x-height and cap height by a small optical amount.
           </p>
         </section>

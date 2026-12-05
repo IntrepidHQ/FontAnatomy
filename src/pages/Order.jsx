@@ -1,21 +1,26 @@
 import React, { useEffect } from 'react'
+import { Navigate } from 'react-router-dom'
 import { Download, Mail, ShieldCheck } from 'lucide-react'
 import { getPack } from '../data/packs.js'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import { useShop } from '../shop'
 import { Button } from '../components/Ui.jsx'
 import { CheckoutHeader, StoreFooter } from '../components/Storefront.jsx'
 
-const BETA_META = '6 single-weight proof OTFs · 65 characters · 26 kern pairs'
+const BETA_META = `6 single-weight proof OTFs · 65 characters · ${INJECTED_KERN_PAIRS} kern pairs`
 
 export default function Order() {
   const { lastOrder } = useShop()
-  const pack = getPack(lastOrder.packId)
-  const betaPack = { name: pack.zip, href: `/pack/${pack.zip}`, meta: BETA_META }
+  const pack = lastOrder ? getPack(lastOrder.packId) : null
+  const betaPack = pack ? { name: pack.zip, href: `/pack/${pack.zip}`, meta: BETA_META } : null
 
   useEffect(() => {
     document.title = 'Order confirmed — Craydl Type Co.'
     return () => { document.title = 'Craydl Type Co.' }
   }, [])
+
+  // No real order yet — back to the storefront instead of a seeded "confirmed" order.
+  if (!lastOrder) return <Navigate to="/storefront" replace />
 
   return (
     <>

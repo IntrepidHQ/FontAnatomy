@@ -384,7 +384,7 @@ export default function PreviewStudio() {
       <StudioLinkBar />
       <main id="main" className="preview-page">
         <div className="preview-head">
-          <div><Eyebrow>PREVIEW STUDIO — TYPE IN CONTEXT</Eyebrow><h1>Make the specimen.<br />Not just the font.</h1><p>Export finished-looking images from any current project, merged child, brief result or Craydl proof. Six editorial templates, four palettes, three formats.</p></div>
+          <div><Eyebrow>PREVIEW STUDIO — TYPE IN CONTEXT</Eyebrow><h1>Make the specimen.<br />Not just the font.</h1><p>Export finished-looking images from any current project, merged child, brief result or Craydl proof. Seven editorial templates, four palettes, three formats.</p></div>
           <div className="preview-head-meta"><span>{name.toUpperCase()}</span><span>{template.toUpperCase()} · {format.label}</span><span>PNG · {format.w} × {format.h}</span></div>
         </div>
 

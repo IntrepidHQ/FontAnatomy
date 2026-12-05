@@ -3,6 +3,11 @@
 
 const KERN_TAG = 'kern'
 
+// The count that actually lands in a built proof font: 28 pairs are defined
+// below, but ['r', ','] is dropped by injectKernTable because ',' is not in
+// the 65-character proof set. Display copy should use this, not a literal.
+export const INJECTED_KERN_PAIRS = 27
+
 export const KERNING_PAIRS = [
   ['A', 'V', -58], ['A', 'W', -46], ['A', 'T', -62], ['A', 'Y', -58],
   ['L', 'T', -68], ['L', 'V', -62], ['L', 'W', -52], ['L', 'Y', -66],

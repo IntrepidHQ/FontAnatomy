@@ -193,7 +193,7 @@ export const ParamRow = React.memo(function ParamRow({ param, value, onChange, d
   )
 })
 
-export function ExportGuard({ open, onClose, source = 'owned', onExport }) {
+export function ExportGuard({ open, onClose, source = 'owned', onExport, importedName = '' }) {
   const [confirmed, setConfirmed] = React.useState(false)
   const imported = source === 'imported'
   React.useEffect(() => { if (open) setConfirmed(false) }, [open, source])
@@ -223,17 +223,16 @@ export function ExportGuard({ open, onClose, source = 'owned', onExport }) {
     >
       {imported ? (
         <>
-          <p className="guard-source">Imported source — Neue Haas Grotesk (local file, OFL 1.1)</p>
+          <p className="guard-source">Imported source — {importedName || 'Local file'} (licence not verified)</p>
           <p className="guard-copy">Preview and personal use are allowed. Export for sale or distribution stays blocked until you confirm the license permits modification and commercial redistribution.</p>
           <div className="guard-note">
-            <strong>Reserved Font Name</strong>
-            <p>OFL 1.1 keeps the original name reserved. Rename the output before distributing it.</p>
+            <strong>Licence not verified</strong>
+            <p>This file's licence was not checked. Confirm it permits modification and commercial redistribution — and rename the output before distributing it.</p>
           </div>
           <label className="guard-check">
             <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
             <span>I confirm this license permits modification and commercial redistribution.</span>
           </label>
-          <div className="guard-links"><button type="button" className="text-link" onClick={() => window.alert('License text is not bundled in this prototype.')}>View license</button></div>
           <p className="guard-record">Confirmation is recorded with this export.</p>
         </>
       ) : (
@@ -244,7 +243,6 @@ export function ExportGuard({ open, onClose, source = 'owned', onExport }) {
             <strong>QA failed — 2 warnings</strong>
             <p>A font is not sellable until human review.</p>
           </div>
-          <div className="guard-proof-row"><span>Proof PDF</span><Button variant="dark-secondary" size="sm" onClick={() => window.alert('Proof PDF generation is not wired in this prototype.')}>Generate proof</Button></div>
         </>
       )}
     </Modal>

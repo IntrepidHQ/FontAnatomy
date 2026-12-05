@@ -28,13 +28,17 @@ const VOICE_X = { Classical: 0.92, Elegant: 0.58, Minimal: 0.2, Technical: 0.12,
 const WEIGHT_Y = { Thin: 0.08, Light: 0.22, Regular: 0.42, Medium: 0.56, Bold: 0.76, Black: 0.94 }
 const WEIGHT_VALUE = { Thin: 250, Light: 330, Regular: 400, Medium: 520, Bold: 680, Black: 800 }
 const WIDTH_VALUE = { Condensed: 82, Standard: 100, Wide: 118 }
+// What the brief answers actually do in the generated font. Contrast sets the
+// stem-to-hairline ratio, Use sets letter-spacing, Optical Text lifts the
+// x-height. Terminal is dropped — the proof engine has no terminal control.
+const CONTRAST_VALUE = { Low: 0, Moderate: 40, High: 75 }
+const USE_TRACKING = { Editorial: 0, Identity: -0.01, Interface: 0.02, Poster: -0.01, Code: 0 }
 const QUESTIONS = [
   { id: 'use', label: 'Where will it live?', options: ['Editorial', 'Identity', 'Interface', 'Poster', 'Code'] },
 
   { id: 'weight', label: 'How heavy is the base?', options: ['Thin', 'Light', 'Regular', 'Medium', 'Bold', 'Black'] },
   { id: 'width', label: 'How much room does it need?', options: ['Condensed', 'Standard', 'Wide'] },
   { id: 'contrast', label: 'How dramatic is the thick / thin?', options: ['Low', 'Moderate', 'High'] },
-  { id: 'terminal', label: 'How do the strokes end?', options: ['Flat', 'Soft', 'Flared', 'Sharp'] },
   { id: 'optical', label: 'Where will it be read?', options: ['Text', 'Display'] },
 ]
 
@@ -84,7 +88,7 @@ export default function FontBrief() {
   const [text, setText] = useState('Type has a voice.')
   const [answers, setAnswers] = useState({
     use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard',
-    contrast: 'Moderate', terminal: 'Flared', optical: 'Display', mono: false, italic: false,
+    contrast: 'Moderate', optical: 'Display', mono: false, italic: false,
   })
   const [matrix, setMatrix] = useState({ x: 0.18, y: 0.08 })
   const [weight, setWeight] = useState(WEIGHT_VALUE.Regular)
@@ -109,7 +113,12 @@ export default function FontBrief() {
     weight,
     width: WIDTH_VALUE[answers.width] + (answers.optical === 'Text' ? 2 : 0),
     mono: answers.mono || matrix.y > 0.62,
-  }), [weight, answers.width, answers.optical, answers.mono, matrix.y])
+    italic: answers.italic,
+    slant: answers.italic ? 8 : 0,
+    contrast: CONTRAST_VALUE[answers.contrast] ?? 40,
+    tracking: USE_TRACKING[answers.use] ?? 0,
+    xHeight: answers.optical === 'Text' ? 104 : 100,
+  }), [weight, answers.width, answers.optical, answers.mono, answers.italic, answers.contrast, answers.use, matrix.y])
 
   useEffect(() => {
     if (timer.current) window.clearTimeout(timer.current)
@@ -124,6 +133,11 @@ export default function FontBrief() {
           weight: stylePoint.weight,
           width: stylePoint.width,
           mono: stylePoint.mono,
+          italic: stylePoint.italic,
+          slant: stylePoint.slant,
+          contrast: stylePoint.contrast,
+          tracking: stylePoint.tracking,
+          xHeight: stylePoint.xHeight,
           squeezeX: fx.squeezeX,
           squeezeY: fx.squeezeY,
           bloat: fx.bloat,
@@ -161,7 +175,7 @@ export default function FontBrief() {
   const choose = (id, value) => {
     setAnswers((current) => ({ ...current, [id]: value }))
     if (id === 'voice') setMatrix((current) => ({ ...current, x: VOICE_X[value] ?? current.x }))
-    if (id === 'use' && value === 'Code') setAnswers((current) => ({ ...current, mono: true }))
+    if (id === 'use') setAnswers((current) => ({ ...current, mono: value === 'Code' }))
     if (id === 'weight') setWeight(WEIGHT_VALUE[value] ?? weight)
   }
 
@@ -177,7 +191,6 @@ export default function FontBrief() {
       weight: nextWeight,
       width: ['Condensed', 'Standard', 'Wide'][Math.floor(Math.random() * 3)],
       contrast: ['Low', 'Moderate', 'High'][Math.floor(Math.random() * 3)],
-      terminal: ['Flat', 'Soft', 'Flared', 'Sharp'][Math.floor(Math.random() * 4)],
       optical: Math.random() > 0.5 ? 'Text' : 'Display',
       mono: Math.random() > 0.82,
       italic: Math.random() > 0.78,
@@ -221,6 +234,11 @@ export default function FontBrief() {
         weight: stylePoint.weight,
         width: stylePoint.width,
         mono: stylePoint.mono,
+        italic: stylePoint.italic,
+        slant: stylePoint.slant,
+        contrast: stylePoint.contrast,
+        tracking: stylePoint.tracking,
+        xHeight: stylePoint.xHeight,
         squeezeX: fx.squeezeX,
         squeezeY: fx.squeezeY,
         bloat: fx.bloat,
@@ -306,7 +324,7 @@ export default function FontBrief() {
               <Button variant="light" size="sm" onClick={makePreview} disabled={!buffer}><Image size={14} aria-hidden="true" /> Make preview</Button>
               <Button variant="light" size="sm" onClick={sendToBase}><ArrowRight size={14} aria-hidden="true" /> Send to Base</Button>
               <Button variant="dark-secondary" size="sm" onClick={download} disabled={!buffer}><Download size={14} aria-hidden="true" /> Download proof</Button>
-              <button type="button" className="text-link" onClick={() => { setName('Aperture Study'); setAnswers({ use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard', contrast: 'Moderate', terminal: 'Flared', optical: 'Display', mono: false, italic: false }); setWeight(400); setFx({ squeezeX: 100, squeezeY: 100, bloat: 0 }); setMatrix({ x: 0.18, y: 0.08 }) }}>Reset brief</button>
+              <button type="button" className="text-link" onClick={() => { setName('Aperture Study'); setAnswers({ use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard', contrast: 'Moderate', optical: 'Display', mono: false, italic: false }); setWeight(400); setFx({ squeezeX: 100, squeezeY: 100, bloat: 0 }); setMatrix({ x: 0.18, y: 0.08 }) }}>Reset brief</button>
             </div>
           </section>
 
@@ -322,7 +340,7 @@ export default function FontBrief() {
             </div>
             <div className="brief-specimen" style={{ fontFamily: previewFamily }}>
               <div className="brief-word">{text}</div>
-              <p>{displayName}. A {styleLabel.toLowerCase()} face with {answers.contrast.toLowerCase()} contrast, {answers.width.toLowerCase()} proportions and a {answers.terminal.toLowerCase()} terminal.</p>
+              <p>{displayName}. A {styleLabel.toLowerCase()} face with {answers.contrast.toLowerCase()} contrast and {answers.width.toLowerCase()} proportions.</p>
               <div className="brief-sample">Make type yours. Not the template’s.</div>
             </div>
             <div className="brief-range" aria-label="Sans to classical comparison">

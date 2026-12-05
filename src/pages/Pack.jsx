@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Download } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import {
-  STYLES,
   GLYPH_MAP,
   GLYPH_COUNTS,
   GLYPH_METRICS,
@@ -16,7 +15,6 @@ import { useShop } from '../shop'
 import {
   Button,
   Switch,
-  useToast,
 } from '../components/Ui.jsx'
 import {
   LicencePicker,
@@ -36,11 +34,9 @@ export default function Pack() {
   const queryFont = searchParams.get('font')
   const [selectedId, setSelectedId] = useState(fonts.some((font) => font.id === queryFont) ? queryFont : fonts[0].id)
   const [showBuyBar, setShowBuyBar] = useState(false)
-  const [styleId, setStyleId] = useState('regular')
   const [selectedGlyph, setSelectedGlyph] = useState('R')
   const [features, setFeatures] = useState(() => Object.fromEntries(OPEN_TYPE_FEATURES.map((feature) => [feature.id, feature.on])))
   const { license, setLicense, addToCart } = useShop()
-  const { show } = useToast()
 
   useEffect(() => {
     if (queryFont && fonts.some((font) => font.id === queryFont)) setSelectedId(queryFont)
@@ -61,7 +57,13 @@ export default function Pack() {
   }, [pack.name])
 
   const font = fonts.find((entry) => entry.id === selectedId) || fonts[0]
-  const style = STYLES.find((entry) => entry.id === styleId) || STYLES[2]
+  // One proof style exists per family: the loaded face. The other "styles"
+  // were browser faux-bold/oblique on a 400 static face, so they are gone.
+  const style = {
+    label: `${font.weight >= 650 ? 'Bold' : font.weight <= 350 ? 'Light' : 'Regular'}${font.style === 'italic' ? ' Italic' : ''}`,
+    weight: font.weight,
+    italic: font.style === 'italic',
+  }
   const featureString = useMemo(() => Object.entries(features)
     .filter(([, on]) => on)
     .map(([key]) => `"${key}" 1`)
@@ -85,7 +87,7 @@ export default function Pack() {
       <main id="main" className="pack-page">
         <div className="container">
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/#packs">Packs</Link>
+            <Link to="/storefront#packs">Packs</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{pack.name}</span>
           </nav>
@@ -108,12 +110,9 @@ export default function Pack() {
                 <div className="pack-qa"><strong>PROOF QA</strong> · 65 glyphs · release gate blocked</div>
                 <div className="pack-price">
                   <strong>${pack.price}</strong>
-                  <span>USD · one price for the pack · tax at checkout</span>
+                  <span>USD · one price for the pack · no tax on prototype orders</span>
                 </div>
                 <Button onClick={add}>Add to cart <ArrowRight size={15} aria-hidden="true" /></Button>
-                <button type="button" className="text-link pack-spec-link" onClick={() => show('The specimen PDF is a placeholder in this prototype. The full 418-glyph proof belongs to the font build.')}>
-                  <Download size={14} aria-hidden="true" /> Download specimen PDF
-                </button>
               </div>
             </div>
             <div className="pack-hero-specimen" aria-hidden="true">
@@ -147,19 +146,7 @@ export default function Pack() {
 
             <div className="style-row">
               <span className="eyebrow">STYLE</span>
-              <div className="style-buttons" role="group" aria-label="Style">
-                {STYLES.map((entry) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    className={entry.id === style.id ? 'is-active' : ''}
-                    aria-pressed={entry.id === style.id}
-                    onClick={() => setStyleId(entry.id)}
-                  >
-                    {entry.label}
-                  </button>
-                ))}
-              </div>
+              <span className="style-single">{style.label} · {style.weight} — the one proof style</span>
               <span className="style-hint">Proof preview generated from Craydl's engine</span>
             </div>
 
@@ -255,7 +242,7 @@ export default function Pack() {
       </main>
 
       <div className={`mobile-buy-bar ${showBuyBar ? 'is-visible' : ''}`}>
-        <div><strong>${pack.price}</strong><span>USD · tax at checkout</span></div>
+        <div><strong>${pack.price}</strong><span>USD · no tax on prototype orders</span></div>
         <Button onClick={add}>Add to cart</Button>
       </div>
       <StoreFooter />

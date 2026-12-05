@@ -531,7 +531,7 @@ export default function TypeBench() {
             <Eyebrow>TYPE BENCH — DIRECT HANDLES ON THE SHARED PROJECT</Eyebrow>
             <h1>Pull the drawing.<br />The project follows.</h1>
             <p>
-              Every handle below writes to the same seventeen controls as Base Remix. The specimen is
+              Every handle below writes to the same twenty-three controls as Base Remix. The specimen is
               compiled from the selected OFL base, not a second glyph engine.
             </p>
           </div>
@@ -663,6 +663,8 @@ export default function TypeBench() {
               {UPPERCASE.split('').map((char) => <button type="button" key={char} className={selected === char ? 'is-active' : ''} onClick={() => setSelected(char)} aria-label={`Select ${char}`}>{char}</button>)}
               <span>LOWER</span>
               {LOWERCASE.split('').map((char) => <button type="button" key={char} className={selected === char ? 'is-active' : ''} onClick={() => setSelected(char)} aria-label={`Select ${char}`}>{char}</button>)}
+              <span>FIGURES</span>
+              {FIGURES.split('').map((char) => <button type="button" key={char} className={selected === char ? 'is-active' : ''} onClick={() => setSelected(char)} aria-label={char === ' ' ? 'Select space' : `Select ${char}`}>{char === ' ' ? '␣' : char}</button>)}
             </div>
           </section>
 

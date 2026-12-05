@@ -16,6 +16,7 @@ import {
   GLYPH_SET,
   STYLES,
 } from '../data'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import {
   Button,
   IconButton,
@@ -37,6 +38,7 @@ function glyphLabel(char) {
 
 function Parameters({ params, onChange, lock, setLock }) {
   const groups = ['Structure', 'Stroke', 'Detail', 'Spacing']
+  const [mapOpen, setMapOpen] = useState(false)
   return (
     <section className="params-panel" aria-labelledby="params-title">
       <div className="params-head">
@@ -69,9 +71,10 @@ function Parameters({ params, onChange, lock, setLock }) {
       <div className="params-foot">
         <button type="button" className="text-link" onClick={() => onChange('reset', null)}><RotateCcw size={13} aria-hidden="true" /> Reset to preset</button>
         <button type="button" className="text-link" onClick={() => onChange('undo', null)}>Undo</button>
-        <button type="button" className="text-link" onClick={() => window.alert('Keyboard map: arrows nudge values, Shift changes the increment, Home / End jump to the range limits.')}>Keyboard map</button>
+        <button type="button" className="text-link" aria-expanded={mapOpen} onClick={() => setMapOpen((current) => !current)}>Keyboard map</button>
         <span>Changes are non-destructive — the preset is never overwritten.</span>
       </div>
+      {mapOpen ? <p className="params-keyboard-note">Keyboard map: arrows nudge values, Shift changes the increment, Home / End jump to the range limits.</p> : null}
     </section>
   )
 }
@@ -404,7 +407,7 @@ export default function ControlDeck() {
               <div className="waterfall-row"><span>72</span><p style={specimenStyle}>{previewText || 'Aa Bb Cc Dd'}</p></div>
               <div className="waterfall-row"><span>36</span><p style={specimenStyle}>The quick brown fox jumps</p></div>
               <div className="waterfall-row"><span>18</span><p style={specimenStyle}>Oat cake chocolate bar jujubes sweet roll</p></div>
-              <div className="waterfall-row"><span>12</span><p style={specimenStyle}>{proofActive ? `${font.name} — 1,000 UPM · live proof · ${proofStats?.kernPairs || 26} kern pairs` : `${font.name} Regular — 1,000 UPM · kerning and hinted TTF included.`}</p></div>
+              <div className="waterfall-row"><span>12</span><p style={specimenStyle}>{proofActive ? `${font.name} — 1,000 UPM · live proof · ${proofStats?.kernPairs || INJECTED_KERN_PAIRS} kern pairs` : `${font.name} Regular — 1,000 UPM · kerning and hinted TTF included.`}</p></div>
             </section>
 
             <div className="deck-params-desktop">

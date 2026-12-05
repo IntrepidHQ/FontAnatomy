@@ -137,7 +137,7 @@ const VARIABLE_FONTS = [
   { id: 'vantage-vf', label: 'Vantage VF · wght/wdth', family: 'Craydl Vantage Variable', variable: true },
 ]
 
-function Control({ control, value, onChange }) {
+function Control({ control, value, onChange, disabled = false, note = null }) {
   const id = `canvas-${control.id}-${control.label.replace(/\s+/g, '-').toLowerCase()}`
   if (control.type === 'select') {
     return (
@@ -159,12 +159,13 @@ function Control({ control, value, onChange }) {
     )
   }
   return (
-    <label className="canvas-control" htmlFor={id}>
+    <label className={`canvas-control${disabled ? ' is-disabled' : ''}`} htmlFor={id}>
       <span className="canvas-control-head">
         <span>{control.label}</span>
         <output>{Number(value).toFixed(control.decimals ?? 0)}{control.unit || ''}</output>
       </span>
-      <input id={id} type="range" min={control.min} max={control.max} step={control.step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <input id={id} type="range" min={control.min} max={control.max} step={control.step} value={value} disabled={disabled} onChange={(event) => onChange(Number(event.target.value))} />
+      {note ? <span className="canvas-control-note">{note}</span> : null}
     </label>
   )
 }
@@ -225,6 +226,9 @@ export default function MotionCanvas() {
     setMessage(`Applied ${EFFECTS.find((entry) => entry.id === id)?.name}.`)
     if (id === 'pressure') setFontId('kessel-vf')
     if (id === 'proximity') setFontId('quarto-vf')
+    // Curve renders at most 120px — bring an oversized Size down so the
+    // slider and the stage agree.
+    if (id === 'curve') setFontSize((current) => Math.min(current, 120))
     if (playing) setPlayKey((key) => key + 1)
   }
 
@@ -445,14 +449,18 @@ export default function MotionCanvas() {
                   {fonts.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
                 </select>
               </label>
+              {(effect === 'pressure' || effect === 'proximity') && activeFont && !activeFont.variable ? <p className="canvas-font-note">Static font — weight and width axes need a variable font. Pick a Kessel, Quarto or Vantage VF for the full effect.</p> : null}
               <label className="canvas-control">
-                <span className="canvas-control-head"><span>Size</span><output>{fontSize}px</output></span>
-                <input type="range" min={32} max={180} step={1} value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} />
+                <span className="canvas-control-head"><span>Size{effect === 'pressure' ? ' (minimum)' : ''}</span><output>{fontSize}px</output></span>
+                <input type="range" min={32} max={effect === 'curve' ? 120 : 180} step={1} value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} />
               </label>
+              {effect === 'curve' ? <p className="canvas-font-note">Curve caps the size at 120px.</p> : null}
+              {effect === 'pressure' ? <p className="canvas-font-note">Pressure fills the stage — Size is the minimum, not the size.</p> : null}
               <div className="canvas-align">
                 <span>Align</span>
                 <Segmented label="Text alignment" size="sm" value={align} onChange={setAlign} options={[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]} />
               </div>
+              {effect === 'proximity' ? null : <p className="canvas-font-note">Alignment applies to Proximity and the paused preview — this effect centers its own layout.</p>}
               <div className="canvas-align">
                 <span>Stage</span>
                 <Segmented label="Stage theme" size="sm" value={themeId} onChange={setThemeId} options={THEMES.map((entry) => ({ value: entry.id, label: entry.label }))} />
@@ -462,7 +470,10 @@ export default function MotionCanvas() {
 
             <section className="canvas-panel">
               <div className="canvas-panel-head"><p className="eyebrow"><EffectIcon size={12} aria-hidden="true" /> MOTION · {activeEffect.name.toUpperCase()}</p><span>{activeEffect.controls.length} CONTROLS</span></div>
-              {activeEffect.controls.map((control) => <Control key={control.id} control={control} value={values[control.id]} onChange={(value) => setValue(control.id, value)} />)}
+              {activeEffect.controls.map((control) => {
+                const curveDead = effect === 'curve' && control.id === 'curveAmount' && (values.shape === 'circle' || values.shape === 'line')
+                return <Control key={control.id} control={control} value={values[control.id]} onChange={(value) => setValue(control.id, value)} disabled={curveDead} note={curveDead ? 'Curve applies to Wave and Arc — Circle and Line ignore it.' : null} />
+              })}
               <p className="canvas-font-note">{effectHint}</p>
               <div className="canvas-play-row">
                 <Button onClick={playing ? pause : start} disabled={!hasType && !text.trim()} className="canvas-play-button">

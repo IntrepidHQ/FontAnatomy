@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronDown,
   ChevronUp,
@@ -61,7 +61,9 @@ function sizeFor(effects, lite) {
 export default function Effects() {
   const { show } = useToast()
   const [source, setSource] = useState('owned')
-  const [importedName, setImportedName] = useState('Neue Haas Grotesk (local file, OFL 1.1)')
+  const [importedName, setImportedName] = useState('')
+  const [importedFamily, setImportedFamily] = useState(null)
+  const importedFace = useRef(null)
   const [importError, setImportError] = useState('')
   const [effects, setEffects] = useState(() => EFFECT_DEFS.map((effect) => ({ ...effect, enabled: effect.id === 'dryInk' })))
   const [selectedId, setSelectedId] = useState('dryInk')
@@ -69,18 +71,26 @@ export default function Effects() {
   const [seed, setSeed] = useState(4417)
   const [previewMode, setPreviewMode] = useState(() => (typeof window !== 'undefined' && window.innerWidth > 900 ? 'side' : 'after'))
   const [scope, setScope] = useState('proof')
-  const [applyTo, setApplyTo] = useState('all')
   const [lite, setLite] = useState(false)
   const [guardOpen, setGuardOpen] = useState(false)
   const [stackOpen, setStackOpen] = useState(true)
   const dropRef = useRef(null)
+
+  useEffect(() => () => {
+    if (importedFace.current) {
+      document.fonts.delete(importedFace.current.face)
+      URL.revokeObjectURL(importedFace.current.url)
+    }
+  }, [])
 
   const selected = effects.find((effect) => effect.id === selectedId) || effects[0]
   const points = pointsFor(effects, lite)
   const fileSize = sizeFor(effects, lite)
   const enabledCount = effects.filter((effect) => effect.enabled).length
   const afterLabel = effects.find((effect) => effect.enabled)?.name || 'SOURCE'
-  const font = { cssFamily: FONTS[0].family.replace(/'/g, ''), weight: 400 }
+  const font = importedFamily
+    ? { cssFamily: importedFamily, weight: 400 }
+    : { cssFamily: FONTS[0].family.replace(/'/g, ''), weight: 400 }
   const isImported = source === 'imported'
 
   const toggleEffect = (id, enabled) => {
@@ -110,16 +120,34 @@ export default function Effects() {
     setEffects((current) => current.map((effect) => ({ ...effect, seed: next })))
   }
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file) return
     if (!/\.(otf|ttf|woff2)$/i.test(file.name)) {
       setImportError(`${file.name} — unsupported file. Use OTF, TTF, or WOFF2.`)
       return
     }
-    setImportError('')
-    setSource('imported')
-    setImportedName(`${file.name} (local file, OFL 1.1)`)
-    show(`${file.name} loaded as an imported source for preview.`)
+    // Load the dropped file as a real @font-face so the effects preview
+    // runs on the imported font, not on the Craydl base.
+    const alias = `Craydl Import ${file.name.replace(/[^A-Za-z0-9]+/g, ' ').trim() || 'Font'}`
+    const url = URL.createObjectURL(file)
+    try {
+      const face = new FontFace(alias, `url(${url})`)
+      await face.load()
+      if (importedFace.current) {
+        document.fonts.delete(importedFace.current.face)
+        URL.revokeObjectURL(importedFace.current.url)
+      }
+      document.fonts.add(face)
+      importedFace.current = { face, url }
+      setImportError('')
+      setImportedFamily(alias)
+      setImportedName(file.name)
+      setSource('imported')
+      show(`${file.name} loaded — the effects preview now runs on your file.`)
+    } catch {
+      URL.revokeObjectURL(url)
+      setImportError(`${file.name} — could not be loaded as a font. Check the file is a valid font.`)
+    }
   }
 
   const selectedParams = useMemo(() => DRY_INK_PARAMS.map((param) => ({
@@ -134,7 +162,7 @@ export default function Effects() {
         statuses={['failed']}
         actions={(
           <div className="studio-top-actions">
-            <span className="proof-pill">PROOF SET · A–Z, 0–9</span>
+            <span className="proof-pill">{scope === 'full' ? 'FULL SET · 418 GLYPHS' : 'PROOF SET · A–Z, 0–9'}</span>
             <Button variant="light" size="sm" onClick={() => setGuardOpen(true)}>
               Export static font <Download size={14} aria-hidden="true" />
             </Button>
@@ -152,9 +180,10 @@ export default function Effects() {
               <p className={isImported ? 'license-line is-blocked' : 'license-line'}>
                 {isImported ? 'Imported source — preview only' : 'Craydl-owned — commercial export allowed'}
               </p>
-              <div className="source-meta"><span>{isImported ? 'Local file · OFL 1.1' : 'TrueType outlines · UPM 1,000'}</span><button type="button" className="text-link" onClick={() => window.alert('License text is not bundled in this prototype.')}>View license</button></div>
+              <div className="source-meta"><span>{isImported ? `${importedName || 'Local file'} · licence not verified` : 'TrueType outlines · UPM 1,000'}</span></div>
+              <p className="license-line">{isImported ? 'Licence not verified — check the file’s licence before exporting it for sale.' : 'The Craydl proof licence covers internal evaluation only.'}</p>
               {isImported ? (
-                <button type="button" className="text-link source-reset" onClick={() => { setSource('owned'); setImportError('') }}>
+                <button type="button" className="text-link source-reset" onClick={() => { if (importedFace.current) { document.fonts.delete(importedFace.current.face); URL.revokeObjectURL(importedFace.current.url); importedFace.current = null } setSource('owned'); setImportedName(''); setImportedFamily(null); setImportError('') }}>
                   Use Craydl source instead
                 </button>
               ) : null}
@@ -172,7 +201,7 @@ export default function Effects() {
                 }}
               >
                 <span>Drop OTF / TTF / WOFF2</span>
-                <small>or choose a file · installed fonts if Local Font Access exists</small>
+                <small>or choose a file</small>
                 <label className="drop-file-label" htmlFor="font-file">Choose file</label>
                 <input
                   id="font-file"
@@ -183,7 +212,6 @@ export default function Effects() {
               </div>
               <div className="import-buttons">
                 <Button variant="dark-secondary" size="sm" onClick={() => document.getElementById('font-file')?.click()}>Choose file</Button>
-                <Button variant="dark-secondary" size="sm" onClick={() => { setSource('imported'); setImportedName('Neue Haas Grotesk (installed font, OFL 1.1)'); setImportError('') }}>Installed font</Button>
               </div>
               {importError ? <p className="import-error">{importError}</p> : null}
             </section>
@@ -202,8 +230,7 @@ export default function Effects() {
               </label>
               <div className="proof-status">
                 <div className="proof-status-head"><span className="eyebrow">PROOF STATUS</span><strong className="is-failed">QA failed</strong></div>
-                <p>A proof never runs the full library silently. Promote when the proof passes.</p>
-                <Button variant="dark-secondary" size="sm" disabled title="QA failed — fix warnings before promotion" className="promote-button">Promote to full set</Button>
+                <p>A proof never runs the full library silently. Promote when the proof passes. Promotion is blocked while QA is failed.</p>
               </div>
             </section>
           </aside>
@@ -283,17 +310,7 @@ export default function Effects() {
                 <span>reproducible</span>
                 <button type="button" className="text-link" onClick={newSeed}>New seed</button>
               </div>
-              <div className="apply-row">
-                <span className="eyebrow">APPLY TO</span>
-                <Segmented
-                  label="Apply effects to"
-                  value={applyTo}
-                  onChange={setApplyTo}
-                  options={[{ value: 'all', label: 'All glyphs' }, { value: 'selected', label: 'Selected 1' }]}
-                  size="sm"
-                />
-              </div>
-              <p className="override-note">Per-glyph override: 1 glyph diverges — marked • in the grid.</p>
+              <p className="override-note">Effects apply to every glyph in the selected scope.</p>
             </section>
 
             <section className="effects-panel params-card" aria-labelledby="effect-params-title">
@@ -336,7 +353,7 @@ export default function Effects() {
                 <div><span>Lite</span><small>drops effect metadata</small></div>
                 <Switch checked={lite} onChange={setLite} label="Lite effect export" />
               </div>
-              <div className="qa-line"><span className="qa-warning">!</span><span>QA failed — 2 warnings · fontbakery / OTS</span><button type="button" className="text-link" onClick={() => window.alert('Proof PDF generation is not wired in this prototype.')}>Proof PDF</button></div>
+              <div className="qa-line"><span className="qa-warning">!</span><span>QA failed — 2 warnings · fontbakery / OTS</span></div>
               <p className="budget-note">RGB split is specimen/export only — not an installable single-color font.</p>
             </section>
           </aside>
@@ -346,6 +363,7 @@ export default function Effects() {
         open={guardOpen}
         onClose={() => setGuardOpen(false)}
         source={isImported ? 'imported' : 'owned'}
+        importedName={importedName}
         onExport={() => show(isImported ? 'Export for sale queued (demo). The licence confirmation is recorded in this prototype.' : 'Export static font queued (demo). QA remains failed until human review.')}
       />
     </div>

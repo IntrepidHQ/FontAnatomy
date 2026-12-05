@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 
 // One family name for every compiled project font. The preview's
 // font-family string never changes between compiles, so the browser swaps
@@ -59,7 +60,7 @@ async function buildFor(project) {
       mode: project.merge.mode || 'feature',
     })
     built.charCount = built.mapped
-    built.kernPairs = built.kernPairs || 26
+    built.kernPairs = built.kernPairs || INJECTED_KERN_PAIRS
     built.sourceKind = 'merge'
   } else {
     const remix = await import('../engine/remix.js')

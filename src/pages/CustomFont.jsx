@@ -5,6 +5,7 @@ import { Button, Eyebrow } from '../components/Ui.jsx'
 import { FontQa } from '../components/FontQa.jsx'
 import { StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
 import { BASE_BY_ID } from '../engine/base-fonts.js'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import { useProjectFont } from '../project/useProjectFont.js'
 import { useTypeProject } from '../project/TypeProjectContext.jsx'
 import { REMIX_PARAMETERS } from '../project/params.js'
@@ -101,7 +102,7 @@ export default function CustomFont() {
             <div className="project-meta">
               <div><span>SOURCE</span><strong>{baseMeta.name}</strong></div>
               <div><span>GLYPHS</span><strong>{stats?.charCount || stats?.mapped || 65}</strong></div>
-              <div><span>KERN PAIRS</span><strong>{stats?.kernPairs || 26}</strong></div>
+              <div><span>KERN PAIRS</span><strong>{stats?.kernPairs || INJECTED_KERN_PAIRS}</strong></div>
               <div><span>FILE</span><strong>{status === 'ready' ? `${(buffer?.byteLength / 1024).toFixed(1)} KB` : '—'}</strong></div>
             </div>
             <div className="project-actions">

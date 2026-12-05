@@ -32,13 +32,19 @@ export function ShopProvider({ children }) {
   // value from the old picker is retired.
   const [license, setLicense] = useState(() => 'Desktop only')
   const [cartOpen, setCartOpen] = useState(false)
+  // No order exists until a real checkout completes. The seeded demo order
+  // (CRD-2418 / Guest / you@studio.nyc) used to render as a "confirmed"
+  // order on a fresh visit — it is no longer treated as an order.
   const [lastOrder, setLastOrder] = useState(() => {
     try {
       const stored = window.localStorage.getItem('craydl-order')
-      return stored ? JSON.parse(stored) : DEMO_ORDER
-    } catch {
-      return DEMO_ORDER
-    }
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        const isSeed = parsed && parsed.id === 'CRD-2418' && parsed.name === 'Guest' && parsed.email === 'you@studio.nyc'
+        if (!isSeed) return parsed
+      }
+    } catch { /* ignore */ }
+    return null
   })
 
   useEffect(() => {
@@ -54,7 +60,10 @@ export function ShopProvider({ children }) {
   }, [cartPackId])
 
   useEffect(() => {
-    try { window.localStorage.setItem('craydl-order', JSON.stringify(lastOrder)) } catch { /* no-op */ }
+    try {
+      if (lastOrder) window.localStorage.setItem('craydl-order', JSON.stringify(lastOrder))
+      else window.localStorage.removeItem('craydl-order')
+    } catch { /* no-op */ }
   }, [lastOrder])
 
   const addToCart = useCallback((packId = 'founding', nextLicense = license) => {

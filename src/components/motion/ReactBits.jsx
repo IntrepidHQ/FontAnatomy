@@ -427,7 +427,7 @@ export function CurvedLoop({
 export function TechText({
   text = 'Craydl', fontFamily = '', fontWeight = 600, fontSize = 120, letterSpacing = -0.04,
   color = 'currentColor', accentColor = 'currentColor', align = 'center', dashed = true,
-  specks = 12, selection = true, labels = true, intro = 'none', guides = false, autoPlay = false, className = '', style,
+  specks = 12, selection = true, labels = true, reveal = 'letter', intro = 'none', guides = false, autoPlay = false, className = '', style,
 }) {
   const hostRef = useRef(null)
   const letterRefs = useRef([])
@@ -470,12 +470,18 @@ export function TechText({
 
   useIso(() => {
     const host = hostRef.current
+    if (!host) return
+    if (reveal === 'off') { setFrame(null); return }
     const node = letterRefs.current[active]
-    if (!host || !node) return
+    if (!node) return
     const box = host.getBoundingClientRect()
+    if (reveal === 'area') {
+      setFrame({ x: 8, y: 8, w: box.width - 16, h: box.height - 16 })
+      return
+    }
     const r = node.getBoundingClientRect()
     setFrame({ x: r.left - box.left - 8, y: r.top - box.top - 8, w: r.width + 16, h: r.height + 16 })
-  }, [active, chars.length])
+  }, [active, chars.length, reveal])
 
   useEffect(() => {
     if (!guides && !specks) return undefined
@@ -509,6 +515,11 @@ export function TechText({
     const next = bestDistance < 100 ? best : -1
     setActive(next)
     if (next >= 0) {
+      if (reveal === 'off') { setFrame(null); return }
+      if (reveal === 'area') {
+        setFrame({ x: 8, y: 8, w: box.width - 16, h: box.height - 16 })
+        return
+      }
       const node = letterRefs.current[next]
       const r = node.getBoundingClientRect()
       setFrame({ x: r.left - box.left - 8, y: r.top - box.top - 8, w: r.width + 16, h: r.height + 16 })
@@ -535,8 +546,8 @@ export function TechText({
           }}>{char === ' ' ? '\u00A0' : char}</span>
         ))}
       </span>
-      {frame && selection ? <span aria-hidden="true" style={{ position: 'absolute', left: frame.x, top: frame.y, width: frame.w, height: frame.h, border: `1px ${dashed ? 'dashed' : 'solid'} ${accentColor}`, transition: 'all .15s linear' }}>
-        {labels ? <span style={{ position: 'absolute', left: 0, top: -15, fontSize: 9, fontFamily: 'monospace', letterSpacing: 0, color: accentColor, background: 'var(--paper, #f4f3ec)', padding: '1px 3px' }}>{chars[active]} · {Math.round(frame.w)}×{Math.round(frame.h)}</span> : null}
+      {frame && selection && reveal !== 'off' ? <span aria-hidden="true" style={{ position: 'absolute', left: frame.x, top: frame.y, width: frame.w, height: frame.h, border: `1px ${dashed ? 'dashed' : 'solid'} ${accentColor}`, transition: 'all .15s linear' }}>
+        {labels ? <span style={{ position: 'absolute', left: 0, top: -15, fontSize: 9, fontFamily: 'monospace', letterSpacing: 0, color: accentColor, background: 'var(--paper, #f4f3ec)', padding: '1px 3px' }}>{reveal === 'area' ? 'AREA' : chars[active]} · {Math.round(frame.w)}×{Math.round(frame.h)}</span> : null}
         {Array.from({ length: specks }).map((_, i) => (
           <i key={i} aria-hidden="true" style={{ position: 'absolute', width: (i % 4) * 2 + 2, height: (i % 4) * 2 + 2, background: accentColor, left: `${(Math.sin(clock * 1.3 + i * 2.1) * 0.5 + 0.5) * 100}%`, top: `${(Math.cos(clock * 1.1 + i * 1.7) * 0.5 + 0.5) * 100}%`, opacity: 0.35 + (i % 3) * 0.2 }} />
         ))}

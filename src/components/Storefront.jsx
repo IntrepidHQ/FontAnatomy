@@ -39,10 +39,10 @@ export function StoreHeader() {
             <Wordmark />
           </Link>
           <nav className="main-nav" aria-label="Primary">
-            <Link to="/#packs">Packs</Link>
-            <Link to="/#fonts">Specimens</Link>
+            <Link to="/storefront#packs">Packs</Link>
+            <Link to="/storefront#fonts">Specimens</Link>
             <Link to="/studio/custom">Custom</Link>
-            <Link to="/#about">About</Link>
+            <Link to="/storefront#about">About</Link>
           </nav>
           <div className="header-actions">
             <button type="button" className="cart-button" onClick={() => setCartOpen(true)}>
@@ -64,10 +64,10 @@ export function StoreHeader() {
         footer={<p className="drawer-fineprint">Set in Craydl. Specimens are generated from the proof engine.</p>}
       >
         <nav className="drawer-nav" aria-label="Mobile">
-          <Link to="/#packs" onClick={closeMenu}>Packs</Link>
-          <Link to="/#fonts" onClick={closeMenu}>Specimens</Link>
+          <Link to="/storefront#packs" onClick={closeMenu}>Packs</Link>
+          <Link to="/storefront#fonts" onClick={closeMenu}>Specimens</Link>
           <Link to="/studio/custom" onClick={closeMenu}>Custom</Link>
-          <Link to="/#about" onClick={closeMenu}>About</Link>
+          <Link to="/storefront#about" onClick={closeMenu}>About</Link>
         </nav>
       </Drawer>
     </>
@@ -84,7 +84,7 @@ export function StoreFooter() {
           <Link to="/studio/custom">Custom fonts</Link>
           <Link to="/pack">Licence</Link>
           <a href="mailto:hello@craydl.type">Contact</a>
-          <button type="button" onClick={() => show('Legal templates are marked for review in the handoff. This demo has no binding terms.')}>Legal</button>
+          <button type="button" onClick={() => show('Beta proof licence: single desktop licence, internal evaluation only — no resale or redistribution. Production licence terms are set at checkout.')}>Legal</button>
         </nav>
         <p className="footer-copy">© Craydl Type Co. · Set in Craydl.</p>
       </div>
@@ -314,7 +314,7 @@ export function CartDrawer() {
       footer={cart ? (
         <div className="cart-foot">
           <div className="cart-subtotal"><span>Subtotal</span><strong>${cartPack.price}.00</strong></div>
-          <p className="cart-tax">Tax calculated at checkout.</p>
+          <p className="cart-tax">No tax on prototype orders.</p>
           <Button as={Link} to="/checkout" onClick={() => setCartOpen(false)} className="cart-checkout">
             Checkout <ArrowRight size={15} aria-hidden="true" />
           </Button>

@@ -319,6 +319,7 @@ export function compileMergedFont(merged, options = {}) {
     buffer: kerned.buffer,
     bytes: new Uint8Array(kerned.buffer),
     glyphs,
+    kernPairs: kerned.pairs,
     fileName,
     familyName,
     mapped: merged.mapped,

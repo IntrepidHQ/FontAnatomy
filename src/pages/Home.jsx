@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { PACKS, getPack } from '../data/packs.js'
 import { useShop } from '../shop'
 import { ScrollVelocity } from '../components/motion/ReactBits.jsx'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import {
   Button,
   Eyebrow,
@@ -155,7 +156,7 @@ export default function Home() {
               <div><strong>6</strong><span>FAMILIES</span></div>
               <div><strong>1</strong><span>PROOF STYLE / FAMILY</span></div>
               <div><strong>66</strong><span>GLYPHS / STYLE</span></div>
-              <div><strong>26</strong><span>KERN PAIRS</span></div>
+              <div><strong>{INJECTED_KERN_PAIRS}</strong><span>KERN PAIRS</span></div>
               <div><strong>OTF/CFF</strong><span>BETA FORMAT</span></div>
             </div>
           </div>

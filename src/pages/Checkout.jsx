@@ -23,7 +23,7 @@ function validate(form) {
   const errors = {}
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email = 'Enter a full email address for the prototype receipt.'
   if (!form.name.trim()) errors.name = 'Enter the name that should appear on the receipt.'
-  if (!form.country) errors.country = 'Choose a country for tax and licence jurisdiction.'
+  if (!form.country) errors.country = 'Choose a country for the licence jurisdiction.'
   if (form.card.replace(/\s/g, '').length < 15) errors.card = 'Card number is too short — 15 or 16 digits.'
   if (!/^(0[1-9]|1[0-2])\s?\/\s?\d{2}$/.test(form.expiry)) errors.expiry = 'Use MM / YY.'
   if (!/^\d{3,4}$/.test(form.cvc)) errors.cvc = '3 or 4 digits.'
@@ -50,6 +50,7 @@ export default function Checkout() {
   const [submitted, setSubmitted] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [showPayBar, setShowPayBar] = useState(false)
+  const [termsOpen, setTermsOpen] = useState(false)
   const summaryRef = useRef(null)
 
   useEffect(() => {
@@ -166,7 +167,7 @@ export default function Checkout() {
                     aria-describedby={errors.name ? 'name-error' : 'name-hint'}
                   />
                 </FieldShell>
-                <FieldShell label="COUNTRY" htmlFor="country" hint="Sets tax and the licence jurisdiction." error={errors.country}>
+                <FieldShell label="COUNTRY" htmlFor="country" hint="Sets the licence jurisdiction." error={errors.country}>
                   <select
                     id="country"
                     name="country"
@@ -253,14 +254,15 @@ export default function Checkout() {
                   />
                   <span>I agree to the licence terms for the {license} option: 5 seats, desktop install, no redistribution of the files.</span>
                 </label>
-                <button type="button" className="text-link" onClick={() => window.alert('Licence terms are a template in this prototype and need legal review before launch.')}>Read terms</button>
+                <button type="button" className="text-link" aria-expanded={termsOpen} onClick={() => setTermsOpen((current) => !current)}>{termsOpen ? 'Hide terms' : 'Read terms'}</button>
+                {termsOpen ? <p className="terms-panel">Beta proof licence — single desktop licence: 5 seats, desktop install, no redistribution of the files. The proof is for internal evaluation; the production family is not built yet. No payment is processed and no tax is collected on prototype orders.</p> : null}
                 {errors.consent ? <p className="field-message field-message-error" id="consent-error">{errors.consent}</p> : null}
               </div>
 
               <div className="what-next">
                 <p className="eyebrow">WHAT HAPPENS NEXT</p>
                 <div className="what-next-grid">
-                  <div><span>01</span><strong>Pay ${cartPack.price}</strong><p>One charge. Tax shown before you pay, never after.</p></div>
+                  <div><span>01</span><strong>Pay ${cartPack.price}</strong><p>One charge. No tax is collected on prototype orders.</p></div>
                   <div><span>02</span><strong>Beta pack</strong><p>Six proof OTFs download from this page. A production web kit is not built yet.</p></div>
                   <div><span>03</span><strong>Install</strong><p>OTF proof for desktop now; WOFF2 and production weights are not built yet.</p></div>
                 </div>
@@ -279,7 +281,7 @@ export default function Checkout() {
               </div>
               <dl className="summary-lines">
                 <div><dt>Subtotal</dt><dd>${cartPack.price}.00</dd></div>
-                <div><dt>Tax</dt><dd>calculated at checkout</dd></div>
+                <div><dt>Tax</dt><dd>$0.00 — no tax on prototype orders</dd></div>
                 <div><dt>Discount</dt><dd>—</dd></div>
               </dl>
               <div className="summary-total"><span>TOTAL</span><div><strong>${cartPack.price}</strong><small>USD · one-time</small></div></div>

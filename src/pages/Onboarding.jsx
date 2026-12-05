@@ -102,20 +102,24 @@ export default function Onboarding() {
   const [serifLength, setSerifLength] = useState(0.58)
   const [bracket, setBracket] = useState(0.34)
   const [readoutVisible, setReadoutVisible] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [liveSvg, setLiveSvg] = useState(null)
   const [liveStatus, setLiveStatus] = useState('idle')
 
   const selectedVoice = VOICES.find((entry) => entry.id === voice) || VOICES[0]
   const terminal = Math.round(20 + serifLength * 20 + bracket * 18)
+  // The readout shows the project these answers will actually build —
+  // the same dnaToProject mapping Enter the Studio applies.
+  const mapped = useMemo(() => dnaToProject({ voice, tension, serifLength, bracket }), [voice, tension, serifLength, bracket])
   const readout = useMemo(() => ({
     serifAxis: tension.x,
     contrast: tension.y,
-    stem: 78,
-    width: 96,
-    xHeight: 512,
+    thickness: mapped.params.thickness,
+    width: mapped.params.width,
+    xHeight: Math.round(512 * mapped.params.xHeight / 100),
     terminal,
-    slant: 0,
-  }), [tension, terminal])
+    slant: mapped.params.slant,
+  }), [tension, terminal, mapped])
 
 
   useEffect(() => {
@@ -174,7 +178,6 @@ export default function Onboarding() {
 
   const saveAndEnter = () => {
     const dna = { voice, tension, serifLength, bracket, ...readout }
-    const mapped = dnaToProject(dna)
     chooseBase(mapped.baseId)
     updateParams(mapped.params)
     updateProject({ name: mapped.name, familyName: '', merge: null })
@@ -202,13 +205,13 @@ export default function Onboarding() {
         statuses={['draft']}
         actions={(
           <div className="studio-top-actions">
-            <span className="studio-saved">Draft saved</span>
             <span className="studio-badge">DRAFT</span>
-            <button type="button" className="studio-help" aria-label="Help" onClick={() => window.alert('Choose a voice, set structural tension, then press the counters. Every value remains editable in the deck.')}><HelpCircle size={15} /></button>
+            <button type="button" className="studio-help" aria-label="Help" aria-expanded={helpOpen} onClick={() => setHelpOpen((current) => !current)}><HelpCircle size={15} /></button>
           </div>
         )}
       />
       <StudioLinkBar />
+      {helpOpen ? <p className="onboarding-help-note">Choose a voice, set structural tension, then press the counters. Every value remains editable in the deck.</p> : null}
       <main id="main" className="onboarding-page">
         <div className="onboarding-inner">
           <div className="onboarding-head">
@@ -334,7 +337,7 @@ export default function Onboarding() {
             </section>
 
             <aside className="onboarding-preview" aria-label="Live DNA preview">
-              <div className="preview-topline"><span>LIVE DNA PREVIEW</span><span>SEED 0417</span></div>
+              <div className="preview-topline"><span>LIVE DNA PREVIEW</span><span>SEED 0007</span></div>
               <div className={`onboarding-glyph ${liveStatus === 'rendering' ? 'is-rendering' : ''}`} style={{ fontFamily: selectedVoice.family, fontStyle: selectedVoice.style, fontWeight: selectedVoice.weight }}>
                 {liveSvg || 'Aa Bb Cc'}
               </div>
@@ -348,9 +351,9 @@ export default function Onboarding() {
               <div className="preview-dna">
                 <div><span>SERIF AXIS</span><strong>{tension.x.toFixed(2)}</strong></div>
                 <div><span>CONTRAST</span><strong>{tension.y.toFixed(2)}</strong></div>
-                <div><span>STEM</span><strong>78</strong></div>
-                <div><span>WIDTH</span><strong>96</strong></div>
-                <div><span>X-HEIGHT</span><strong>512</strong></div>
+                <div><span>THICKNESS</span><strong>{readout.thickness}</strong></div>
+                <div><span>WIDTH</span><strong>{readout.width}</strong></div>
+                <div><span>X-HEIGHT</span><strong>{readout.xHeight}</strong></div>
                 <div><span>TERMINAL</span><strong>{terminal}°</strong></div>
               </div>
             </aside>
@@ -360,7 +363,7 @@ export default function Onboarding() {
             <div className="dna-readout-head">
               <div>
                 <p className="eyebrow" id="dna-title">DNA READOUT</p>
-                <p className="dna-sub">Kessel preset · seed 0417</p>
+                <p className="dna-sub">{mapped.name} · seed 0007</p>
               </div>
               <button type="button" className="text-link" onClick={() => setReadoutVisible((current) => !current)}>
                 {readoutVisible ? 'Hide notes' : 'How this works'}
@@ -369,7 +372,7 @@ export default function Onboarding() {
             <div className="dna-values">
               <div><span>SERIF AXIS</span><strong>{readout.serifAxis.toFixed(2)}</strong></div>
               <div><span>CONTRAST</span><strong>{readout.contrast.toFixed(2)}</strong></div>
-              <div><span>STEM WEIGHT</span><strong>{readout.stem}</strong></div>
+              <div><span>THICKNESS</span><strong>{readout.thickness}</strong></div>
               <div><span>WIDTH</span><strong>{readout.width}</strong></div>
               <div><span>X-HEIGHT</span><strong>{readout.xHeight}</strong></div>
               <div><span>TERMINAL</span><strong>{readout.terminal}°</strong></div>

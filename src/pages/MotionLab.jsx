@@ -6,6 +6,7 @@ import { StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
 import { useTypeProject } from '../project/TypeProjectContext.jsx'
 import { useProjectFont } from '../project/useProjectFont.js'
 import TextPressure from '../components/motion/TextPressure.jsx'
+import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import VariableProximity from '../components/motion/VariableProximity.jsx'
 import { CountUp, ScrollVelocity, TrueFocus, DecryptedText, CurvedLoop, TechText } from '../components/motion/ReactBits.jsx'
 import WarpText from '../components/motion/WarpLens.jsx'
@@ -142,7 +143,7 @@ export default function MotionLab() {
               </div>
               <div className="count-side">
                 <div><CountUp from={0} to={65} duration={2} trigger="load" /><span>CHARACTERS</span></div>
-                <div><CountUp from={0} to={26} duration={1.8} trigger="load" /><span>KERN PAIRS</span></div>
+                <div><CountUp from={0} to={INJECTED_KERN_PAIRS} duration={1.8} trigger="load" /><span>KERN PAIRS</span></div>
                 <div><CountUp from={0} to={18} duration={2.1} trigger="load" /><span>REMIX FAMILIES</span></div>
               </div>
             </div>
@@ -173,7 +174,7 @@ export default function MotionLab() {
             </div>
             <div className="decrypt-stage" style={{ fontFamily: previewFamily }}>
               <DecryptedText
-                text="OTF / CFF / 65 GLYPHS / 26 KERN PAIRS"
+                text={`OTF / CFF / 65 GLYPHS / ${INJECTED_KERN_PAIRS} KERN PAIRS`}
                 animateOn="inViewHover"
                 effect="fade"
                 speed={38}
