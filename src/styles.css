@@ -11366,6 +11366,12 @@ input[type='range'] {
   background: var(--ink);
 }
 
+/* The sticky topbar slices the giant canvas hero mid-glyph on scroll; on
+   this page the bar scrolls away with the page instead. */
+.canvas-shell .studio-topbar {
+  position: static;
+}
+
 .canvas-page {
   max-width: 1536px;
   margin: 0 auto;

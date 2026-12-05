@@ -336,7 +336,7 @@ export function CurvedLoop({
   marqueeText = '', speed = 2, className = '', curveAmount = 300, direction = 'left',
   interactive = true, pauseOnHover = false, color = 'currentColor', edgeFade = 0,
   shape = 'arc', fontSize = 96, fontWeight = 700, letterSpacing = 0, outline = false,
-  separator = ' ✦ ', separatorColor, scrollBoost = 0,
+  separator = ' ✦ ', separatorColor, scrollBoost = 0, fitHeight = false,
 }) {
   const pathId = `loop-${useMemo(() => Math.random().toString(36).slice(2), [])}`
   const hostRef = useRef(null)
@@ -344,15 +344,32 @@ export function CurvedLoop({
   const textPathRef = useRef(null)
   const offset = useRef(50)
   const [length, setLength] = useState(0)
+  const [textLen, setTextLen] = useState(0)
   const [drag, setDrag] = useState(false)
   const [hover, setHover] = useState(false)
   const body = `${marqueeText}${separator}`
-  const repeats = 1
+  // Repeat the copy so the string is longer than the path on both sides of
+  // its centre: the marquee tiles seamlessly instead of scrolling off the
+  // path and vanishing. One extra copy of slack covers a font loading late
+  // and widening the glyphs after the first measure.
+  const repeats = textLen > 0 && length > 0 ? Math.max(1, Math.ceil((2 * length + textLen) / textLen)) : 1
   const plain = body.repeat(repeats)
+  // Percent of path length one copy occupies; the offset wraps by this span.
+  const span = textLen > 0 && length > 0 ? (textLen / length) * 100 : 100
+  const spanRef = useRef(100)
+  const wrapOffset = (value) => { const s = spanRef.current; if (!s || s <= 0) return value; return ((value % s) + s) % s }
+
+  useEffect(() => { spanRef.current = span })
 
   useIso(() => {
-    if (pathRef.current) setLength(pathRef.current.getTotalLength())
-  }, [shape, curveAmount, fontSize])
+    const path = pathRef.current
+    const textEl = textPathRef.current
+    if (path) setLength(path.getTotalLength())
+    if (textEl) {
+      const measured = textEl.getComputedTextLength()
+      if (measured > 0) setTextLen(measured / Math.max(1, repeats))
+    }
+  }, [shape, curveAmount, fontSize, marqueeText, separator])
 
   useEffect(() => {
     let frame = 0
@@ -363,6 +380,7 @@ export function CurvedLoop({
       last = now
       if (!drag && visible && !(pauseOnHover && hover) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         offset.current += (direction === 'right' ? 1 : -1) * speed * 1.2 * dt
+        offset.current = wrapOffset(offset.current)
         if (textPathRef.current) textPathRef.current.setAttribute('startOffset', `${offset.current}%`)
       }
       frame = requestAnimationFrame(tick)
@@ -374,22 +392,28 @@ export function CurvedLoop({
   }, [direction, drag, hover, pauseOnHover, speed])
 
   const down = (event) => { if (interactive) { setDrag(true); event.currentTarget.setPointerCapture?.(event.pointerId) } }
-  const move = (event) => { if (!drag) return; const width = event.currentTarget.getBoundingClientRect().width || 1; offset.current += (event.movementX / width) * 100; textPathRef.current?.setAttribute('startOffset', `${offset.current}%`) }
+  const move = (event) => { if (!drag) return; const width = event.currentTarget.getBoundingClientRect().width || 1; offset.current = wrapOffset(offset.current + (event.movementX / width) * 100); textPathRef.current?.setAttribute('startOffset', `${offset.current}%`) }
   const up = () => setDrag(false)
+  // Open paths stay inside the viewBox with room for the end glyphs: the
+  // old -100/1540 endpoints put glyphs outside the stage, so the marquee
+  // was always clipped at both ends, and even flush 0/1440 ends clip
+  // because the end glyphs sit rotated on the curve and their corners poke
+  // past the edge. The circle viewBox carries padding for the glyph ring,
+  // which stands taller than the path itself.
   const d = shape === 'circle'
     ? `M-420,0 A420,420 0 1,1 420,0 A420,420 0 1,1 -420,0`
     : shape === 'wave'
-      ? `M-100,60 C300,${60 - curveAmount * 0.3} 900,${60 + curveAmount * 0.3} 1540,60`
+      ? `M80,60 C300,${60 - curveAmount * 0.3} 900,${60 + curveAmount * 0.3} 1360,60`
       : shape === 'line'
-        ? 'M-100,60 L1540,60'
-        : `M-100,30 Q770,${30 + curveAmount} 1540,30`
-  const viewBox = shape === 'circle' ? '-500 -500 1000 1000' : '0 0 1440 240'
+        ? 'M80,60 L1360,60'
+        : `M80,30 Q720,${30 + curveAmount} 1360,30`
+  const viewBox = shape === 'circle' ? '-560 -560 1120 1120' : '0 0 1440 240'
 
   return (
-    <div ref={hostRef} style={{ position: 'relative', width: '100%', overflow: 'hidden', cursor: interactive ? (drag ? 'grabbing' : 'grab') : 'default', touchAction: interactive ? 'pan-y' : 'auto', maskImage: edgeFade ? 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)' : undefined }}
+    <div ref={hostRef} style={{ position: 'relative', width: '100%', overflow: 'hidden', cursor: interactive ? (drag ? 'grabbing' : 'grab') : 'default', touchAction: interactive ? 'pan-y' : 'auto', maskImage: edgeFade ? 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)' : undefined, ...(fitHeight ? { height: '100%' } : {}) }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onPointerEnter={() => setHover(true)} onPointerLeave={() => { setHover(false); up() }}>
-      <svg viewBox={viewBox} style={{ width: '100%', display: 'block', fontFamily: 'inherit', fontSize, fontWeight, letterSpacing, fill: color, userSelect: 'none', overflow: 'visible' }} role="img" aria-label={marqueeText}>
+      <svg viewBox={viewBox} style={{ width: '100%', height: fitHeight ? '100%' : 'auto', display: 'block', fontFamily: 'inherit', fontSize, fontWeight, letterSpacing, fill: color, userSelect: 'none', overflow: 'visible' }} role="img" aria-label={marqueeText}>
         <path ref={pathRef} id={pathId} d={d} fill="none" stroke="transparent" />
         <text className={className} fill={outline ? 'none' : color} stroke={outline ? color : 'none'} strokeWidth={outline ? 1.5 : 0}>
           <textPath ref={textPathRef} href={`#${pathId}`} startOffset="50%" textAnchor="middle">{plain}</textPath>

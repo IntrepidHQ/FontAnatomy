@@ -244,7 +244,7 @@ export default function MotionCanvas() {
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
   const numeric = Math.max(1, Math.round(Number.parseFloat(text.replace(/[^\d.]/g, '')) || 100))
   const countHasCaption = /[^\d.\s]/.test(text)
-  const effectHint = effect === 'pressure' ? 'Width and weight follow the pointer · variable axes auto-selected.' : effect === 'proximity' ? 'Optical size follows the pointer · Quarto VF auto-selected.' : effect === 'tech' ? 'Hover the type, or let Play scan it.' : effect === 'warp' ? 'Move across the type; click for a shockwave.' : effect === 'pixel' ? 'Samples the real outline into a block grid. Pixel size controls the cut.' : effect === 'count' ? 'Numeric preview: the typed value becomes the countdown target.' : 'Press Play to preview the motion.'
+  const effectHint = effect === 'pressure' ? 'Width and weight follow the pointer · variable axes auto-selected.' : effect === 'proximity' ? 'Optical size follows the pointer · Quarto VF auto-selected.' : effect === 'tech' ? 'Hover the type, or let Play scan it.' : effect === 'warp' ? 'Move across the type; click for a shockwave.' : effect === 'pixel' ? 'Samples the real outline into a block grid. Pixel size controls the cut.' : effect === 'count' ? 'Numeric preview: the typed value becomes the countdown target.' : playing && effect === 'curve' ? 'Preview running — drag the canvas to scrub the loop.' : 'Press Play to preview the motion.'
 
   const renderEffect = () => {
     const common = { key: `${effect}-${playKey}`, fontFamily: activeFont?.family || 'Craydl Kessel', color: theme.ink }
@@ -290,7 +290,7 @@ export default function MotionCanvas() {
       case 'curve':
         return (
           <div key={common.key} className="canvas-curve" style={{ fontFamily: common.fontFamily, color: theme.ink }}>
-            <CurvedLoop marqueeText={singleLine} shape={values.shape} curveAmount={values.curveAmount} speed={values.speed} fontSize={Math.min(fontSize, 120)} color={theme.ink} outline={values.outline} interactive separator=" ✦ " />
+            <CurvedLoop marqueeText={singleLine} shape={values.shape} curveAmount={values.curveAmount} speed={values.speed} fontSize={Math.min(fontSize, 120)} color={theme.ink} outline={values.outline} interactive separator=" ✦ " fitHeight />
           </div>
         )
       case 'warp':
