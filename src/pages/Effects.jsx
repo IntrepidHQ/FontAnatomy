@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { registerFontFile } from '../engine/base-fonts.js'
 import {
   ChevronDown,
   ChevronUp,
@@ -60,10 +62,12 @@ function sizeFor(effects, lite) {
 
 export default function Effects() {
   const { show } = useToast()
+  const navigate = useNavigate()
   const [source, setSource] = useState('owned')
   const [importedName, setImportedName] = useState('')
   const [importedFamily, setImportedFamily] = useState(null)
   const importedFace = useRef(null)
+  const importedFile = useRef(null)
   const [importError, setImportError] = useState('')
   const [effects, setEffects] = useState(() => EFFECT_DEFS.map((effect) => ({ ...effect, enabled: effect.id === 'dryInk' })))
   const [selectedId, setSelectedId] = useState('dryInk')
@@ -127,7 +131,9 @@ export default function Effects() {
       return
     }
     // Load the dropped file as a real @font-face so the effects preview
-    // runs on the imported font, not on the Craydl base.
+    // runs on the imported font, not on the Craydl base. Keep the File so
+    // it can also become a real remix base (see useAsBase below).
+    importedFile.current = file
     const alias = `Craydl Import ${file.name.replace(/[^A-Za-z0-9]+/g, ' ').trim() || 'Font'}`
     const url = URL.createObjectURL(file)
     try {
@@ -150,6 +156,19 @@ export default function Effects() {
     }
   }
 
+  // The import is not preview-only any more: register the same file as a
+  // real remix base and open Base with it selected.
+  const useAsBase = async () => {
+    const file = importedFile.current
+    if (!file) return
+    try {
+      const entry = await registerFontFile(file)
+      navigate(`/studio/remix?base=${entry.id}`)
+    } catch (error) {
+      setImportError(error?.message || 'That file could not be used as a base.')
+    }
+  }
+
   const selectedParams = useMemo(() => DRY_INK_PARAMS.map((param) => ({
     ...param,
     value: dryInkParams[param.id],
@@ -158,8 +177,8 @@ export default function Effects() {
   return (
     <div className="studio-shell">
       <StudioHeader
-        breadcrumb="Kessel / Effects Lab"
-        statuses={['failed']}
+        breadcrumb="Legacy Effects Lab"
+        statuses={['warning']}
         actions={(
           <div className="studio-top-actions">
             <span className="proof-pill">{scope === 'full' ? 'FULL SET · 418 GLYPHS' : 'PROOF SET · A–Z, 0–9'}</span>
@@ -176,16 +195,21 @@ export default function Effects() {
           <aside className="effects-left">
             <section className="effects-panel source-card" aria-labelledby="source-title">
               <p className="eyebrow" id="source-title">SOURCE</p>
-              <h2>{source === 'owned' ? 'Kessel Regular' : 'Imported source'}</h2>
+              <h2>{source === 'owned' ? 'Funnel Display' : 'Imported source'}</h2>
               <p className={isImported ? 'license-line is-blocked' : 'license-line'}>
-                {isImported ? 'Imported source — preview only' : 'Craydl-owned — commercial export allowed'}
+                {isImported ? 'Imported source — preview, or remix it as a base' : 'Craydl-owned — commercial export allowed'}
               </p>
               <div className="source-meta"><span>{isImported ? `${importedName || 'Local file'} · licence not verified` : 'TrueType outlines · UPM 1,000'}</span></div>
               <p className="license-line">{isImported ? 'Licence not verified — check the file’s licence before exporting it for sale.' : 'The Craydl proof licence covers internal evaluation only.'}</p>
               {isImported ? (
-                <button type="button" className="text-link source-reset" onClick={() => { if (importedFace.current) { document.fonts.delete(importedFace.current.face); URL.revokeObjectURL(importedFace.current.url); importedFace.current = null } setSource('owned'); setImportedName(''); setImportedFamily(null); setImportError('') }}>
-                  Use Craydl source instead
-                </button>
+                <>
+                  <button type="button" className="text-link source-reset" onClick={useAsBase}>
+                    Use as a remix base — open in Base
+                  </button>
+                  <button type="button" className="text-link source-reset" onClick={() => { if (importedFace.current) { document.fonts.delete(importedFace.current.face); URL.revokeObjectURL(importedFace.current.url); importedFace.current = null } importedFile.current = null; setSource('owned'); setImportedName(''); setImportedFamily(null); setImportError('') }}>
+                    Use Craydl source instead
+                  </button>
+                </>
               ) : null}
             </section>
 
@@ -229,8 +253,8 @@ export default function Effects() {
                 <span><strong>Full character set</strong><small>418 glyphs · runs the whole library</small></span>
               </label>
               <div className="proof-status">
-                <div className="proof-status-head"><span className="eyebrow">PROOF STATUS</span><strong className="is-failed">QA failed</strong></div>
-                <p>A proof never runs the full library silently. Promote when the proof passes. Promotion is blocked while QA is failed.</p>
+                <div className="proof-status-head"><span className="eyebrow">PROOF STATUS</span><strong className="is-warning">QA passed · 2 warnings</strong></div>
+                <p>A proof never runs the full library silently. Two warnings, no failures — warnings don’t block promotion. Review them before you promote.</p>
               </div>
             </section>
           </aside>
@@ -353,7 +377,7 @@ export default function Effects() {
                 <div><span>Lite</span><small>drops effect metadata</small></div>
                 <Switch checked={lite} onChange={setLite} label="Lite effect export" />
               </div>
-              <div className="qa-line"><span className="qa-warning">!</span><span>QA failed — 2 warnings · fontbakery / OTS</span></div>
+              <div className="qa-line"><span className="qa-warning">!</span><span>QA passed with 2 warnings · fontbakery / OTS</span></div>
               <p className="budget-note">RGB split is specimen/export only — not an installable single-color font.</p>
             </section>
           </aside>

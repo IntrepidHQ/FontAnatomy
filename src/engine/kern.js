@@ -5,7 +5,8 @@ const KERN_TAG = 'kern'
 
 // The count that actually lands in a built proof font: 28 pairs are defined
 // below, but ['r', ','] is dropped by injectKernTable because ',' is not in
-// the 65-character proof set. Display copy should use this, not a literal.
+// the 65-character proof set. '.' resolves to the 'period' glyph, so
+// ['r', '.'] lands. Display copy should use this, not a literal.
 export const INJECTED_KERN_PAIRS = 27
 
 export const KERNING_PAIRS = [
@@ -45,11 +46,18 @@ function searchFields(count) {
   return { searchRange, entrySelector, rangeShift: count * 16 - searchRange }
 }
 
-function kernTable(glyphOrder) {
+// Glyph names are not always the raw character: the engine names '.' as
+// 'period', '-' as 'hyphen' and ' ' as 'space' (glyphs.js). Look pairs up
+// by glyph name, or ['r', '.'] silently drops alongside ['r', ','].
+const GLYPH_NAME_OVERRIDES = { '.': 'period', '-': 'hyphen', ' ': 'space' }
+const glyphName = (char) => GLYPH_NAME_OVERRIDES[char] || char
+
+function kernTable(glyphOrder, customPairs = {}) {
   const pairs = []
-  for (const [left, right, value] of KERNING_PAIRS) {
-    const leftId = glyphOrder.indexOf(left)
-    const rightId = glyphOrder.indexOf(right)
+  const allPairs = [...KERNING_PAIRS, ...Object.entries(customPairs).map(([key, value]) => [key[0], key[1], Number(value)]).filter((pair) => pair[0] && pair[1] && Number.isFinite(pair[2]))]
+  for (const [left, right, value] of allPairs) {
+    const leftId = glyphOrder.indexOf(glyphName(left))
+    const rightId = glyphOrder.indexOf(glyphName(right))
     if (leftId > 0 && rightId > 0) pairs.push({ left: leftId, right: rightId, value })
   }
   pairs.sort((a, b) => a.left - b.left || a.right - b.right)
@@ -78,7 +86,7 @@ function kernTable(glyphOrder) {
   return { data, pairs: nPairs }
 }
 
-export function injectKernTable(arrayBuffer, glyphs) {
+export function injectKernTable(arrayBuffer, glyphs, customPairs = {}) {
   const original = new Uint8Array(arrayBuffer)
   const view = new DataView(original.buffer, original.byteOffset, original.byteLength)
   const numTables = view.getUint16(4)
@@ -96,7 +104,7 @@ export function injectKernTable(arrayBuffer, glyphs) {
   }
 
   const glyphOrder = glyphs.map((glyph) => glyph.name)
-  const { data: kernData, pairs } = kernTable(glyphOrder)
+  const { data: kernData, pairs } = kernTable(glyphOrder, customPairs)
   const tables = originalRecords.map((record) => ({
     tag: record.tag,
     data: original.slice(record.offset, record.offset + record.length),

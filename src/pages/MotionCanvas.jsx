@@ -122,18 +122,17 @@ const EFFECTS = [
 const DEFAULTS = Object.fromEntries(EFFECTS.map((effect) => [effect.id, { ...effect.defaults }]))
 
 const STATIC_FONTS = [
-  { id: 'vellum', label: 'Vellum · Instrument', family: 'Craydl Vellum' },
+  { id: 'instrument', label: 'Instrument Serif', family: 'Instrument Serif' },
   { id: 'vantage', label: 'Vantage · Anybody', family: 'Craydl Vantage' },
   { id: 'siren', label: 'Siren · Funnel', family: 'Craydl Siren' },
-  { id: 'corso', label: 'Corso · Syne', family: 'Craydl Corso' },
+  { id: 'syne', label: 'Syne', family: 'Syne' },
   { id: 'relay', label: 'Relay · Inter', family: 'Craydl Relay' },
-  { id: 'miel', label: 'Miel · Nunito', family: 'Craydl Miel' },
-  { id: 'aperture', label: 'Aperture · original proof', family: 'Craydl Aperture' },
+  { id: 'nunito', label: 'Nunito Sans', family: 'Nunito Sans' },
 ]
 
 const VARIABLE_FONTS = [
-  { id: 'kessel-vf', label: 'Kessel VF · wght/wdth', family: 'Craydl Kessel Variable', variable: true },
-  { id: 'quarto-vf', label: 'Quarto VF · wght/opsz', family: 'Craydl Quarto Variable', variable: true },
+  { id: 'funnel-vf', label: 'Funnel Display VF', family: 'Funnel Display', variable: true },
+  { id: 'bodoni-vf', label: 'Bodoni Moda VF', family: 'Bodoni Moda', variable: true },
   { id: 'vantage-vf', label: 'Vantage VF · wght/wdth', family: 'Craydl Vantage Variable', variable: true },
 ]
 
@@ -248,10 +247,10 @@ export default function MotionCanvas() {
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
   const numeric = Math.max(1, Math.round(Number.parseFloat(text.replace(/[^\d.]/g, '')) || 100))
   const countHasCaption = /[^\d.\s]/.test(text)
-  const effectHint = effect === 'pressure' ? 'Width and weight follow the pointer · variable axes auto-selected.' : effect === 'proximity' ? 'Optical size follows the pointer · Quarto VF auto-selected.' : effect === 'tech' ? 'Hover the type, or let Play scan it.' : effect === 'warp' ? 'Move across the type; click for a shockwave.' : effect === 'pixel' ? 'Samples the real outline into a block grid. Pixel size controls the cut.' : effect === 'count' ? 'Numeric preview: the typed value becomes the countdown target.' : playing && effect === 'curve' ? 'Preview running — drag the canvas to scrub the loop.' : 'Press Play to preview the motion.'
+  const effectHint = effect === 'pressure' ? 'Width and weight follow the pointer · variable axes auto-selected.' : effect === 'proximity' ? 'Optical size follows the pointer · Bodoni Moda VF auto-selected.' : effect === 'tech' ? 'Hover the type, or let Play scan it.' : effect === 'warp' ? 'Move across the type; click for a shockwave.' : effect === 'pixel' ? 'Samples the real outline into a block grid. Pixel size controls the cut.' : effect === 'count' ? 'Numeric preview: the typed value becomes the countdown target.' : playing && effect === 'curve' ? 'Preview running — drag the canvas to scrub the loop.' : 'Press Play to preview the motion.'
 
   const renderEffect = () => {
-    const common = { key: `${effect}-${playKey}`, fontFamily: activeFont?.family || 'Craydl Kessel', color: theme.ink }
+    const common = { key: `${effect}-${playKey}`, fontFamily: activeFont?.family || 'Funnel Display', color: theme.ink }
     switch (effect) {
       case 'pressure':
         return <TextPressure text={singleLine} fontFamily={common.fontFamily} width={values.width} weight={values.weight} italic={values.italic} idle={values.idle} radius={values.radius} smoothing={values.smoothing} textColor={theme.ink} pressureColor={theme.accent} minFontSize={fontSize} clickRipple />
@@ -449,7 +448,7 @@ export default function MotionCanvas() {
                   {fonts.map((font) => <option key={font.id} value={font.id}>{font.label}</option>)}
                 </select>
               </label>
-              {(effect === 'pressure' || effect === 'proximity') && activeFont && !activeFont.variable ? <p className="canvas-font-note">Static font — weight and width axes need a variable font. Pick a Kessel, Quarto or Vantage VF for the full effect.</p> : null}
+              {(effect === 'pressure' || effect === 'proximity') && activeFont && !activeFont.variable ? <p className="canvas-font-note">Static font — weight and width axes need a variable font. Pick a variable display face for the full effect.</p> : null}
               <label className="canvas-control">
                 <span className="canvas-control-head"><span>Size{effect === 'pressure' ? ' (minimum)' : ''}</span><output>{fontSize}px</output></span>
                 <input type="range" min={32} max={effect === 'curve' ? 120 : 180} step={1} value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} />

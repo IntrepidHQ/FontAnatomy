@@ -4,7 +4,7 @@ import { ArrowRight, Download, Image, Save, Sparkles, Trash2 } from 'lucide-reac
 import { Button, Eyebrow } from '../components/Ui.jsx'
 import { FontQa } from '../components/FontQa.jsx'
 import { StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
-import { BASE_BY_ID } from '../engine/base-fonts.js'
+import { BASE_BY_ID, getBaseById } from '../engine/base-fonts.js'
 import { INJECTED_KERN_PAIRS } from '../engine/kern.js'
 import { useProjectFont } from '../project/useProjectFont.js'
 import { useTypeProject } from '../project/TypeProjectContext.jsx'
@@ -36,8 +36,8 @@ export default function CustomFont() {
   const merge = project.merge
   const mergeA = merge ? BASE_BY_ID[merge.aId] : null
   const mergeB = merge ? BASE_BY_ID[merge.bId] : null
-  const baseMeta = merge ? { name: `${mergeA?.name || merge.aId} + ${mergeB?.name || merge.bId}` } : (BASE_BY_ID[project.baseId] || base)
-  const previewFamily = family ? `'${family}', '${base.name}'` : (merge ? `'Craydl Kessel'` : `'${base.name}'`)
+  const baseMeta = merge ? { name: `${mergeA?.name || merge.aId} + ${mergeB?.name || merge.bId}` } : (getBaseById(project.baseId) || base)
+  const previewFamily = family ? `'${family}', '${base.name}'` : (merge ? `'Funnel Display'` : `'${base.name}'`)
 
   useEffect(() => {
     document.title = 'Project Library — Craydl Studio'
@@ -142,7 +142,7 @@ export default function CustomFont() {
                 <div className="version-row" key={version.id}>
                   <div>
                     <strong>{version.label}</strong>
-                    <span>{version.name} · {BASE_BY_ID[version.baseId]?.name || version.baseId} · {formatDate(version.createdAt)}</span>
+                    <span>{version.name} · {getBaseById(version.baseId)?.name || version.baseId} · {formatDate(version.createdAt)}</span>
                   </div>
                   <div className="version-actions">
                     <button type="button" className="text-link" onClick={() => { restoreVersion(version.id); setMessage(`Restored ${version.label}.`) }}>Restore</button>

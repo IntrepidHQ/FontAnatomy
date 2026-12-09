@@ -21,42 +21,43 @@ export const REMIX_PARAMETERS = [
   { id: 'bloat', label: 'Bloat', group: 'FX', value: 0, min: 0, max: 40, step: 1, decimals: 0, help: 'Expands the outline with a round offset. Useful for a softer, heavier optical weight without changing the skeleton.' },
   { id: 'extrudeDepth', label: 'Extrude depth', group: 'FX', value: 0, min: 0, max: 80, step: 1, decimals: 0, help: 'Builds a solid 3D extrusion by unioning stepped copies of the outline.' },
   { id: 'extrudeAngle', label: 'Extrude angle', group: 'FX', value: 45, min: 0, max: 360, step: 1, decimals: 0, unit: '°' },
+  { id: 'wordSpace', label: 'Word space', group: 'Spacing', value: 0, min: -0.05, max: 0.2, step: 0.005, decimals: 3, unit: 'em' },
   { id: 'sidebearing', label: 'Sidebearing', group: 'Spacing', value: 0, min: -0.05, max: 0.1, step: 0.005, decimals: 3, unit: 'em' },
 ]
 
 export const REMIX_GROUPS = ['Base', 'Metrics', 'Serif', 'Detail', 'FX', 'Spacing']
 
-export const DEFAULT_REMIX_PARAMS = Object.fromEntries(
-  REMIX_PARAMETERS.map((param) => [param.id, param.value]),
-)
+export const DEFAULT_REMIX_PARAMS = {
+  ...Object.fromEntries(REMIX_PARAMETERS.map((param) => [param.id, param.value])),
+}
 
 export const REMIX_PRESETS = [
   {
     id: 'kessel',
-    label: 'Kessel / Funnel',
+    label: 'Funnel Display',
     baseId: 'funnel-display',
-    name: 'Kessel Study',
+    name: 'Funnel Display Study',
     params: { weight: 400, thickness: 22, width: 96, slant: 0, serifLength: 0, serifThickness: 0, contrast: 0, curve: 0, roundness: 0, tracking: 0 },
   },
   {
     id: 'vellum',
-    label: 'Vellum / Instrument',
+    label: 'Instrument Serif',
     baseId: 'instrument-serif',
-    name: 'Vellum Study',
+    name: 'Instrument Serif Study',
     params: { weight: 400, thickness: 12, width: 102, slant: 0, serifLength: 40, serifThickness: 26, contrast: 18, curve: 10, roundness: 0, tracking: 0 },
   },
   {
     id: 'quarto',
-    label: 'Quarto / Bodoni',
+    label: 'Bodoni Moda',
     baseId: 'bodoni-moda',
-    name: 'Quarto Study',
+    name: 'Bodoni Moda Study',
     params: { weight: 400, thickness: 16, width: 86, slant: 0, serifLength: 36, serifThickness: 22, contrast: 26, curve: 16, roundness: 0, tracking: 0 },
   },
   {
     id: 'miel',
-    label: 'Miel / Nunito',
+    label: 'Nunito Sans',
     baseId: 'nunito-sans',
-    name: 'Miel Study',
+    name: 'Nunito Sans Study',
     params: { weight: 400, thickness: 18, width: 104, slant: 0, serifLength: 0, serifThickness: 0, contrast: 0, curve: 0, roundness: 24, tracking: 0 },
   },
 ]
@@ -68,12 +69,13 @@ export function cleanName(value) {
 export function createProject(patch = {}) {
   return {
     id: `project-${Date.now()}`,
-    name: 'Kessel Study',
+    name: 'Funnel Display Study',
     baseId: 'funnel-display',
     params: { ...DEFAULT_REMIX_PARAMS },
     familyName: '',
     styleName: 'Regular',
     glyphEdits: {},
+    kerning: {},
     merge: null,
     versions: [],
     updatedAt: new Date().toISOString(),

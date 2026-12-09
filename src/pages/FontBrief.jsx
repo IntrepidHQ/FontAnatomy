@@ -59,7 +59,7 @@ function Matrix({ value, onChange }) {
       className="brief-matrix"
       role="group"
       tabIndex={0}
-      aria-label="Style and structure field. Horizontal is sans to classical serif. Vertical is monospace at the top to proportional sans at the bottom. Use arrow keys to move the point."
+      aria-label="Style and structure field. Horizontal is sans to classical serif. Vertical is calm at the top to loud at the bottom. Use arrow keys to move the point."
       onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setFromPointer(event) }}
       onPointerMove={(event) => { if (event.buttons === 1) setFromPointer(event) }}
       onKeyDown={(event) => {
@@ -70,13 +70,14 @@ function Matrix({ value, onChange }) {
         if (event.key === 'ArrowDown') { event.preventDefault(); onChange({ ...value, y: clamp(value.y - step) }) }
       }}
     >
-      <span className="brief-field-label top">MONO</span>
-      <span className="brief-field-label bottom">PROPORTIONAL</span>
+      <span className="brief-field-label top">CALM</span>
+      <span className="brief-field-label bottom">LOUD</span>
       <span className="brief-field-label left">SANS / LEFT</span>
       <span className="brief-field-label middle">ELEGANT</span>
       <span className="brief-field-label right">CLASSICAL</span>
       <span className="brief-crosshair" aria-hidden="true" />
       <span className="brief-point" style={{ left: `${value.x * 100}%`, top: `${(1 - value.y) * 100}%` }} aria-hidden="true" />
+      <span className="brief-matrix-drag-hint" aria-hidden="true">Drag the dot</span>
     </div>
   )
 }
@@ -84,13 +85,13 @@ function Matrix({ value, onChange }) {
 export default function FontBrief() {
   const navigate = useNavigate()
   const { updateProject } = useTypeProject()
-  const [name, setName] = useState('Aperture Study')
+  const [name, setName] = useState('Untitled Study')
   const [text, setText] = useState('Type has a voice.')
   const [answers, setAnswers] = useState({
     use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard',
-    contrast: 'Moderate', optical: 'Display', mono: false, italic: false,
+    contrast: 'Moderate', optical: 'Display', italic: false,
   })
-  const [matrix, setMatrix] = useState({ x: 0.18, y: 0.08 })
+  const [matrix, setMatrix] = useState({ x: 0.18, y: 0.85 })
   const [weight, setWeight] = useState(WEIGHT_VALUE.Regular)
   const [fx, setFx] = useState({ squeezeX: 100, squeezeY: 100, bloat: 0 })
   const [family, setFamily] = useState(null)
@@ -99,7 +100,7 @@ export default function FontBrief() {
   const assets = useRef({ face: null, url: null })
   const sequence = useRef(0)
   const timer = useRef(0)
-  const displayName = cleanName(name) || 'Aperture Study'
+  const displayName = cleanName(name) || 'Untitled Study'
   const familyName = `Craydl ${displayName}`
 
   const master = matrix.x < 0.24
@@ -112,13 +113,12 @@ export default function FontBrief() {
   const stylePoint = useMemo(() => ({
     weight,
     width: WIDTH_VALUE[answers.width] + (answers.optical === 'Text' ? 2 : 0),
-    mono: answers.mono || matrix.y > 0.62,
     italic: answers.italic,
     slant: answers.italic ? 8 : 0,
     contrast: CONTRAST_VALUE[answers.contrast] ?? 40,
     tracking: USE_TRACKING[answers.use] ?? 0,
     xHeight: answers.optical === 'Text' ? 104 : 100,
-  }), [weight, answers.width, answers.optical, answers.mono, answers.italic, answers.contrast, answers.use, matrix.y])
+  }), [weight, answers.width, answers.optical, answers.italic, answers.contrast, answers.use, matrix.y])
 
   useEffect(() => {
     if (timer.current) window.clearTimeout(timer.current)
@@ -132,7 +132,6 @@ export default function FontBrief() {
           fileName: `Craydl-${displayName.replace(/\s+/g, '-')}.otf`,
           weight: stylePoint.weight,
           width: stylePoint.width,
-          mono: stylePoint.mono,
           italic: stylePoint.italic,
           slant: stylePoint.slant,
           contrast: stylePoint.contrast,
@@ -175,7 +174,6 @@ export default function FontBrief() {
   const choose = (id, value) => {
     setAnswers((current) => ({ ...current, [id]: value }))
     if (id === 'voice') setMatrix((current) => ({ ...current, x: VOICE_X[value] ?? current.x }))
-    if (id === 'use') setAnswers((current) => ({ ...current, mono: value === 'Code' }))
     if (id === 'weight') setWeight(WEIGHT_VALUE[value] ?? weight)
   }
 
@@ -192,11 +190,10 @@ export default function FontBrief() {
       width: ['Condensed', 'Standard', 'Wide'][Math.floor(Math.random() * 3)],
       contrast: ['Low', 'Moderate', 'High'][Math.floor(Math.random() * 3)],
       optical: Math.random() > 0.5 ? 'Text' : 'Display',
-      mono: Math.random() > 0.82,
       italic: Math.random() > 0.78,
     }))
     setWeight(WEIGHT_VALUE[nextWeight])
-    setMatrix({ x: PERSONALITIES.find((entry) => entry.id === nextVoice)?.x ?? 0.18, y: Math.random() > 0.82 ? 0.82 : 0.08 })
+    setMatrix({ x: PERSONALITIES.find((entry) => entry.id === nextVoice)?.x ?? 0.18, y: Math.random() > 0.82 ? 0.08 : 0.85 })
   }
 
   const makePreview = () => {
@@ -233,7 +230,6 @@ export default function FontBrief() {
         ...DEFAULT_REMIX_PARAMS,
         weight: stylePoint.weight,
         width: stylePoint.width,
-        mono: stylePoint.mono,
         italic: stylePoint.italic,
         slant: stylePoint.slant,
         contrast: stylePoint.contrast,
@@ -251,15 +247,20 @@ export default function FontBrief() {
 
   const styleLabel = matrix.x < 0.34 ? 'SANS' : matrix.x < 0.7 ? 'ELEGANT' : 'CLASSICAL'
   const suggestion = SUGGESTIONS[answers.voice] || SUGGESTIONS.Elegant
-  const rangeFont = family ? `'${family}', 'Craydl Kessel'` : "'Craydl Kessel'"
-  const previewFamily = family ? `'${family}', 'Craydl Kessel'` : "'Craydl Kessel'"
+  const rangeFont = family ? `'${family}', 'Funnel Display'` : "'Funnel Display'"
+  const previewFamily = family ? `'${family}', 'Funnel Display'` : "'Funnel Display'"
 
   return (
     <div className="studio-shell brief-shell">
       <StudioHeader
         breadcrumb="Font Brief"
         statuses={[status === 'ready' ? 'ready' : status === 'error' ? 'failed' : 'draft']}
-        actions={<Button variant="light" size="sm" onClick={randomize}><Shuffle size={14} aria-hidden="true" /> Surprise me</Button>}
+        actions={(
+          <div className="studio-top-actions">
+            <Button variant="light" size="sm" onClick={sendToBase}><ArrowRight size={14} aria-hidden="true" /> Make this my font</Button>
+            <Button variant="dark-secondary" size="sm" onClick={randomize}><Shuffle size={14} aria-hidden="true" /> Surprise me</Button>
+          </div>
+        )}
       />
       <StudioLinkBar />
       <main id="main" className="brief-page">
@@ -269,13 +270,15 @@ export default function FontBrief() {
             <h1>Describe the voice.<br />Watch the face change.</h1>
             <p>
               A design brief for a display family. The matrix moves from sans to elegant hybrid to
-              classical serif on the horizontal; the vertical moves from monospace at the top to
-              proportional sans at the bottom. Weight is its own control.
+              classical serif on the horizontal; the vertical moves from calm at the top to loud
+              at the bottom. Drag the dot to move the voice. Weight is its own
+              control. Nothing here is a font yet — Make this my font sends the brief to Base,
+              where it becomes a real, exportable OTF.
             </p>
           </div>
           <div className="brief-head-meta">
             <span>STYLE · {styleLabel}</span>
-            <span>WEIGHT · {weight} · {matrix.y > 0.62 ? 'MONO' : 'PROPORTIONAL'}</span>
+            <span>WEIGHT · {weight}</span>
             <span>REFERENCE MASTER · {master.label.toUpperCase()} · {status.toUpperCase()}</span>
           </div>
         </div>
@@ -309,7 +312,6 @@ export default function FontBrief() {
             <fieldset className="brief-question">
               <legend>Details</legend>
               <div className="brief-options">
-                <button type="button" className={answers.mono ? 'is-active' : ''} aria-pressed={answers.mono} onClick={() => setAnswers((current) => ({ ...current, mono: !current.mono }))}>Monospace</button>
                 <button type="button" className={answers.italic ? 'is-active' : ''} aria-pressed={answers.italic} onClick={() => setAnswers((current) => ({ ...current, italic: !current.italic }))}>Italic</button>
               </div>
             </fieldset>
@@ -324,7 +326,7 @@ export default function FontBrief() {
               <Button variant="light" size="sm" onClick={makePreview} disabled={!buffer}><Image size={14} aria-hidden="true" /> Make preview</Button>
               <Button variant="light" size="sm" onClick={sendToBase}><ArrowRight size={14} aria-hidden="true" /> Send to Base</Button>
               <Button variant="dark-secondary" size="sm" onClick={download} disabled={!buffer}><Download size={14} aria-hidden="true" /> Download proof</Button>
-              <button type="button" className="text-link" onClick={() => { setName('Aperture Study'); setAnswers({ use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard', contrast: 'Moderate', optical: 'Display', mono: false, italic: false }); setWeight(400); setFx({ squeezeX: 100, squeezeY: 100, bloat: 0 }); setMatrix({ x: 0.18, y: 0.08 }) }}>Reset brief</button>
+              <button type="button" className="text-link" onClick={() => { setName('Untitled Study'); setAnswers({ use: 'Editorial', voice: 'Minimal', weight: 'Regular', width: 'Standard', contrast: 'Moderate', optical: 'Display', italic: false }); setWeight(400); setFx({ squeezeX: 100, squeezeY: 100, bloat: 0 }); setMatrix({ x: 0.18, y: 0.85 }) }}>Reset brief</button>
             </div>
           </section>
 
@@ -349,7 +351,7 @@ export default function FontBrief() {
               <div><span>BASKERVILLE / SERIF</span><p style={{ fontFamily: "'Libre Baskerville'" }}>{text}</p></div>
             </div>
             <div className="brief-output-row">
-              <span>{answers.mono ? 'MONO' : 'PROPORTIONAL'} · {answers.italic ? 'ITALIC' : 'ROMAN'}</span>
+              <span>{answers.italic ? 'ITALIC' : 'ROMAN'}</span>
               <span>{stylePoint.weight} WEIGHT · {stylePoint.width} WIDTH</span>
               <span>{status}</span>
             </div>

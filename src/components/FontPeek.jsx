@@ -92,7 +92,7 @@ export function FontPeek() {
         onDoubleClick={reset}
         onWheel={(event) => { event.preventDefault(); setView((current) => ({ ...current, scale: clamp(current.scale - event.deltaY * 0.001, 0.6, 2.8) })) }}
       >
-        <div className="font-peek-move" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, fontFamily: family ? `'${family}', 'Craydl Kessel'` : "'Craydl Kessel'" }}>
+        <div className="font-peek-move" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, fontFamily: family ? `'${family}', 'Funnel Display'` : "'Funnel Display'" }}>
           <span>Aa</span>
           <small>{project.name}</small>
         </div>

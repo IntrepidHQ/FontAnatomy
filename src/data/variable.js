@@ -1,8 +1,8 @@
 export const VARIABLE_FAMILIES = [
   {
     id: 'kessel',
-    name: 'Kessel VF',
-    family: 'Craydl Kessel Variable',
+    name: 'Funnel Display VF',
+    family: 'Funnel Display',
     fileName: 'Craydl-Kessel-Variable.otf',
     file: '/fonts/variable/Craydl-Kessel-Variable.otf',
     baseId: 'funnel-display',
@@ -25,8 +25,8 @@ export const VARIABLE_FAMILIES = [
   },
   {
     id: 'quarto',
-    name: 'Quarto VF',
-    family: 'Craydl Quarto Variable',
+    name: 'Bodoni Moda VF',
+    family: 'Bodoni Moda',
     fileName: 'Craydl-Quarto-Variable.otf',
     file: '/fonts/variable/Craydl-Quarto-Variable.otf',
     baseId: 'bodoni-moda',

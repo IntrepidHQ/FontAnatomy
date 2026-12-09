@@ -280,7 +280,7 @@ export default function ControlDeck() {
   const canExport = true
 
   return (
-    <div className="studio-shell">
+    <div className="studio-shell deck-root">
       <StudioHeader
         breadcrumb={`${font.name} — ${font.desc}`}
         statuses={['ready']}

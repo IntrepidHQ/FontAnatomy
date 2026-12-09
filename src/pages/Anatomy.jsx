@@ -30,8 +30,8 @@ export default function Anatomy() {
         statuses={['ready']}
         actions={(
           <div className="studio-top-actions">
-            <Button as={Link} to="/studio/remix" variant="dark-secondary" size="sm">Back to base</Button>
-            <Button as={Link} to="/studio/build" variant="light" size="sm">Build proof</Button>
+            <Button as={Link} to="/studio?panel=basefont" variant="dark-secondary" size="sm">Back to base</Button>
+            <Button as={Link} to="/studio/build" variant="light" size="sm">Make test font</Button>
           </div>
         )}
       />
@@ -39,33 +39,24 @@ export default function Anatomy() {
       <main id="main" className="anatomy-page">
         <div className="anatomy-head">
           <div>
-            <Eyebrow>TYPE ANATOMY — THE WORKING VOCABULARY</Eyebrow>
-            <h1>The names of the parts.</h1>
-            <p>
-              Use these words when you ask for a change. Every parameter below is a global instruction:
-              move the stem weight and the whole alphabet gains weight; open the bracket and every
-              serifed stem changes its join.
-            </p>
+            <Eyebrow>PARTS</Eyebrow>
+            <h1>Parts of a letter.</h1>
+            <p>Click a part to learn its name. Add a note to remember how this font uses it.</p>
           </div>
-          <div className="anatomy-head-meta">
-            <span>{GLOSSARY.length} TERMS</span>
-            <span>14 PARAMETERS</span>
-            <span>{activeFont.name.toUpperCase()}</span>
-          </div>
+
         </div>
 
         <AnnotatedSpecimen />
 
         <section className="anatomy-font-picker" aria-labelledby="anatomy-font-title">
           <div className="anatomy-section-head">
-            <div><p className="eyebrow" id="anatomy-font-title">THE GOOGLE SET</p><span>Every Google base, shown in its own outline.</span></div>
+            <div><p className="eyebrow" id="anatomy-font-title">THE GOOGLE SET</p><span>Pick a font. The letters change.</span></div>
           </div>
           <div className="anatomy-font-options" role="group" aria-label="Choose a Google font specimen">
             {ANATOMY_FONTS.map((entry) => (
               <button key={entry.id} type="button" className={entry.id === activeFont.id ? 'is-active' : ''} aria-pressed={entry.id === activeFont.id} onClick={() => setFontId(entry.id)}>
                 <span style={{ fontFamily: `'${entry.name}'` }}>Aa</span>
                 <strong>{entry.name}</strong>
-                <small>{entry.note}</small>
               </button>
             ))}
           </div>
@@ -74,7 +65,7 @@ export default function Anatomy() {
         <section className="anatomy-metrics-panel" aria-labelledby="metrics-title">
           <div className="anatomy-section-head">
             <div><p className="eyebrow" id="metrics-title">THE VERTICAL FRAME</p><span>Every letter sits inside these lines.</span></div>
-            <span className="anatomy-panel-note">Drawn vertical frame · proof engine</span>
+            <span className="anatomy-panel-note">How the font sits</span>
           </div>
           <div className="anatomy-metrics-stage">
             <div className="anatomy-metrics-word" style={{ fontFamily: specimenFont }}>Handgloves</div>
@@ -86,9 +77,7 @@ export default function Anatomy() {
           </div>
           <p className="anatomy-metrics-note">
             The baseline is not a drawn line in the font; it is the coordinate that all sitting letters share.
-            These lines mark where the proof engine draws the letters — ascenders to 720, descenders to −180.
-            The font itself declares ascender 750 and descender −250. Curved letters overshoot the baseline,
-            x-height and cap height by a small optical amount.
+            These lines show where the letters sit. The baseline is the bottom line.
           </p>
         </section>
 
@@ -157,26 +146,25 @@ export default function Anatomy() {
                 {active.parts.map((part) => <span key={part}>{part}</span>)}
               </div>
               <p className="anatomy-param-effect">{active.effect}</p>
-              <div className="anatomy-affected-head"><span>THE CHANGE TRAVELS TO</span><span>{affected.size} letters</span></div>
+              <div className="anatomy-affected-head"><span>LETTERS THAT CHANGE</span></div>
               <div className="anatomy-affected-strip" aria-label={`Letters affected by ${active.label}`}>
                 {ALL_LETTERS.split('').map((letter) => (
                   <span key={letter} className={affected.has(letter) ? 'is-affected' : ''} aria-label={`${letter}${affected.has(letter) ? ', affected' : ''}`}>{letter}</span>
                 ))}
               </div>
               <p className="anatomy-param-foot">
-                This is the proof engine’s current reach. Base Remix uses the same parameter
-                set; move it there to see the full alphabet change live.
+                Move the control. Every letter changes with it.
               </p>
               <div className="anatomy-actions">
                 <Button as={Link} to="/studio/remix" variant="light" size="sm">Open the base editor <ArrowRight size={14} aria-hidden="true" /></Button>
-                <Button as={Link} to="/studio/build" variant="dark-secondary" size="sm">Build the proof</Button>
+                <Button as={Link} to="/studio/build" variant="dark-secondary" size="sm">Make test font</Button>
               </div>
             </div>
           </div>
         </section>
 
         <p className="anatomy-closing">
-          A parameter is not a single edit. It is a rule about a part — and the alphabet is the proof that the rule travelled.
+          One small change can change every letter.
         </p>
       </main>
     </div>

@@ -5,7 +5,7 @@
 import ClipperLib from 'clipper-lib'
 import * as opentypeModule from 'opentype.js'
 import { BASE_BY_ID } from './base-fonts.js'
-import { REMIX_CHARS, loadBaseFont, remixGlyphs } from './remix.js'
+import { REMIX_CHARS, baseFontFromBuffer, loadBaseFont, remixGlyphs } from './remix.js'
 import { injectKernTable } from './kern.js'
 
 const opentype = opentypeModule.Font ? opentypeModule : opentypeModule.default
@@ -286,12 +286,11 @@ export function compileMergedFont(merged, options = {}) {
   const familyName = String(options.familyName || `${merged.a?.name || 'A'} x ${merged.b?.name || 'B'}`).replace(/[^\x20-\x7E]/g, '-').replace(/\s+/g, ' ').trim()
   const fileName = options.fileName || `Craydl-${familyName.replace(/\s+/g, '-')}.otf`
   const glyphs = [new opentype.Glyph({ name: '.notdef', advanceWidth: 600, path: new opentype.Path() })]
-  const monoWidth = options.mono ? Math.max(...merged.glyphs.map((entry) => entry.advanceWidth)) : 0
   for (const entry of merged.glyphs) {
     glyphs.push(new opentype.Glyph({
       name: entry.name,
       unicode: entry.unicode,
-      advanceWidth: options.mono ? Math.round(monoWidth * 1.02) : entry.advanceWidth,
+      advanceWidth: entry.advanceWidth,
       path: pathFromContours(entry.contours),
     }))
   }
@@ -314,7 +313,7 @@ export function compileMergedFont(merged, options = {}) {
     names.description = { en: `A one-to-one Craydl merge of ${merged.a?.name || 'A'} and ${merged.b?.name || 'B'}.` }
   }
   const raw = otFont.toArrayBuffer()
-  const kerned = injectKernTable(raw, glyphs)
+  const kerned = injectKernTable(raw, glyphs, options.kerning || {})
   return {
     buffer: kerned.buffer,
     bytes: new Uint8Array(kerned.buffer),
@@ -332,5 +331,21 @@ export function compileMergedFont(merged, options = {}) {
 export async function buildMergedFont(aId, bId, blend = 0.5, options = {}) {
   const [a, b] = await Promise.all([loadBaseFont(aId), loadBaseFont(bId)])
   const merged = mergeFonts(aId, a.font, bId, b.font, blend, options)
+  return compileMergedFont(merged, options)
+}
+
+// Merge from raw base bytes (for the compile worker, which cannot fetch or
+// read IndexedDB). Same result as buildMergedFont for the same inputs.
+export function buildMergedFontFromBuffers(aId, aBuffer, bId, bBuffer, blend = 0.5, options = {}) {
+  const a = baseFontFromBuffer(aId, aBuffer)
+  const b = baseFontFromBuffer(bId, bBuffer)
+  const merged = mergeFonts(aId, a.font, bId, b.font, blend, options)
+  return compileMergedFont(merged, options)
+}
+
+// Merge from already-parsed fonts (for the compile worker's base cache).
+// Same result as buildMergedFontFromBuffers for the same inputs.
+export function buildMergedFontFromFonts(aId, aFont, bId, bFont, blend = 0.5, options = {}) {
+  const merged = mergeFonts(aId, aFont, bId, bFont, blend, options)
   return compileMergedFont(merged, options)
 }

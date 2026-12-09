@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { BASE_BY_ID } from '../engine/base-fonts.js'
+import { saveProject } from './library.js'
+import { BASE_BY_ID, getBaseById } from '../engine/base-fonts.js'
 import { DEFAULT_REMIX_PARAMS, REMIX_PRESETS, cleanName, createProject } from './params.js'
 
 const STORAGE_KEY = 'craydl-type-project-v1'
@@ -11,11 +12,14 @@ function readProject() {
     if (!raw) return createProject()
     const parsed = JSON.parse(raw)
     if (!parsed || !parsed.baseId) return createProject()
+    if (parsed.name === 'Kessel Study') parsed.name = 'Funnel Display Study'
+    if (parsed.familyName === 'Craydl Kessel') parsed.familyName = ''
     return {
       ...createProject(),
       ...parsed,
       params: { ...DEFAULT_REMIX_PARAMS, ...(parsed.params || {}) },
       glyphEdits: parsed.glyphEdits && typeof parsed.glyphEdits === 'object' ? parsed.glyphEdits : {},
+      kerning: parsed.kerning && typeof parsed.kerning === 'object' ? parsed.kerning : {},
       merge: parsed.merge && typeof parsed.merge === 'object' ? parsed.merge : null,
       familyName: parsed.familyName || '',
       styleName: parsed.styleName || 'Regular',
@@ -33,6 +37,7 @@ export function ProjectProvider({ children }) {
   const futureRef = useRef([])
   const [historyTick, setHistoryTick] = useState(0)
   const saveTimer = useRef(0)
+  const libraryTimer = useRef(0)
   const lastHistoryPush = useRef(0)
 
   useEffect(() => { projectRef.current = project }, [project])
@@ -44,6 +49,16 @@ export function ProjectProvider({ children }) {
       try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)) } catch { /* storage may be unavailable */ }
     }, 180)
     return () => { if (saveTimer.current) window.clearTimeout(saveTimer.current) }
+  }, [project])
+
+  // The dashboard lists the library store, so the current project is kept
+  // there (debounced) — every project you work on shows up, no manual save.
+  useEffect(() => {
+    if (libraryTimer.current) window.clearTimeout(libraryTimer.current)
+    libraryTimer.current = window.setTimeout(() => {
+      try { saveProject(project) } catch { /* storage may be unavailable */ }
+    }, 2000)
+    return () => { if (libraryTimer.current) window.clearTimeout(libraryTimer.current) }
   }, [project])
 
   const commit = useCallback((updater, options = {}) => {
@@ -81,6 +96,24 @@ export function ProjectProvider({ children }) {
     pastRef.current = [projectRef.current, ...pastRef.current].slice(0, 80)
     projectRef.current = next
     setProject(next)
+    setHistoryTick((value) => value + 1)
+  }, [])
+
+  const loadProject = useCallback((next) => {
+    if (!next) return
+    const normalized = {
+      ...createProject(),
+      ...next,
+      params: { ...DEFAULT_REMIX_PARAMS, ...(next.params || {}) },
+      glyphEdits: next.glyphEdits && typeof next.glyphEdits === 'object' ? next.glyphEdits : {},
+      kerning: next.kerning && typeof next.kerning === 'object' ? next.kerning : {},
+      versions: Array.isArray(next.versions) ? next.versions.slice(0, 20) : [],
+      updatedAt: new Date().toISOString(),
+    }
+    pastRef.current = []
+    futureRef.current = []
+    projectRef.current = normalized
+    setProject(normalized)
     setHistoryTick((value) => value + 1)
   }, [])
 
@@ -226,8 +259,9 @@ export function ProjectProvider({ children }) {
 
   const value = useMemo(() => ({
     project,
-    base: BASE_BY_ID[project.baseId] || BASE_BY_ID['funnel-display'],
+    base: getBaseById(project.baseId) || BASE_BY_ID['funnel-display'],
     updateProject,
+    loadProject,
     updateParam,
     updateParams,
     setGlyphEdit,
@@ -247,7 +281,7 @@ export function ProjectProvider({ children }) {
     saveVersion,
     restoreVersion,
     deleteVersion,
-  }), [project, historyTick, updateProject, updateParam, updateParams, setGlyphEdit, setGlyphEdits, setGlyphEffects, resetGlyphEdit, setMergeSource, clearMerge, undo, redo, setName, chooseBase, applyPreset, resetProject, saveVersion, restoreVersion, deleteVersion])
+  }), [project, historyTick, updateProject, loadProject, updateParam, updateParams, setGlyphEdit, setGlyphEdits, setGlyphEffects, resetGlyphEdit, setMergeSource, clearMerge, undo, redo, setName, chooseBase, applyPreset, resetProject, saveVersion, restoreVersion, deleteVersion])
 
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
 }

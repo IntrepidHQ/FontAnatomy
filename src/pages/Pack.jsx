@@ -113,6 +113,7 @@ export default function Pack() {
                   <span>USD · one price for the pack · no tax on prototype orders</span>
                 </div>
                 <Button onClick={add}>Add to cart <ArrowRight size={15} aria-hidden="true" /></Button>
+                <Button as={Link} to={`/studio/remix?packFont=${font.id}`} variant="secondary">Remix {font.name} in the studio <ArrowRight size={15} aria-hidden="true" /></Button>
               </div>
             </div>
             <div className="pack-hero-specimen" aria-hidden="true">

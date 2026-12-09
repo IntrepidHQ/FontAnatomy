@@ -1,9 +1,9 @@
 # Craydl proof font — QA
 
-- **generatedAt**: 2026-12-04T22:03:04.055Z
+- **generatedAt**: 2026-12-09T02:21:26.298Z
 - **file**: CraydlProof-Basic-Latin.otf
 - **format**: OpenType/CFF (OTF)
-- **bytes**: 27796
+- **bytes**: 27800
 - **unitsPerEm**: 1000
 - **ascent**: 750
 - **descent**: -250
@@ -12,7 +12,7 @@
 - **sampleGlyphIds**: 8, 1, 13, 2, 21, 18, 7, 5, 6, 15, 14, 19, 20, 9, 22, 63, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62
 - **sampleAdvances**: 675, 621, 786, 392, 645, 628, 597, 567, 540, 611, 661, 562, 606, 298, 621, 269, 558, 380, 581, 549, 591, 603, 593, 567, 519, 568
 - **proofCharacters**: 65
-- **kerningPairs**: 26
+- **kerningPairs**: 27
 - **contours**: 942
 - **points**: 7900
 - **glyphIssues**: 

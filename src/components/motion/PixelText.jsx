@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from 'react'
    of any font, not a separate pixel typeface. */
 export default function PixelText({
   text = 'PIXEL',
-  fontFamily = 'Craydl Kessel',
+  fontFamily = 'Funnel Display',
   fontWeight = 500,
   fontSize = 120,
   color = '#111111',

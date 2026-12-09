@@ -6,6 +6,7 @@ import { ShopProvider } from './shop'
 import { ProjectProvider } from './project/TypeProjectContext.jsx'
 import Home from './pages/Home.jsx'
 import StudioHome from './pages/StudioHome.jsx'
+import StudioWorkspace from './pages/StudioWorkspace.jsx'
 // Everything else loads on demand: the first visit used to pull the whole
 // studio (all 20 pages) in one 1.1 MB chunk before showing anything.
 const Pack = React.lazy(() => import('./pages/Pack.jsx'))
@@ -19,12 +20,13 @@ const RemixStudio = React.lazy(() => import('./pages/RemixStudio.jsx'))
 const MotionLab = React.lazy(() => import('./pages/MotionLab.jsx'))
 const MotionCanvas = React.lazy(() => import('./pages/MotionCanvas.jsx'))
 const FontMerge = React.lazy(() => import('./pages/FontMerge.jsx'))
-const OriginalFamily = React.lazy(() => import('./pages/OriginalFamily.jsx'))
 const FontBrief = React.lazy(() => import('./pages/FontBrief.jsx'))
 const PreviewStudio = React.lazy(() => import('./pages/PreviewStudio.jsx'))
 const ProjectSettings = React.lazy(() => import('./pages/ProjectSettings.jsx'))
 const Effects = React.lazy(() => import('./pages/Effects.jsx'))
+const ControlDeck = React.lazy(() => import('./pages/ControlDeck.jsx'))
 const ProofBuild = React.lazy(() => import('./pages/ProofBuild.jsx'))
+const ProjectsDashboard = React.lazy(() => import('./pages/ProjectsDashboard.jsx'))
 
 function ScrollManager() {
   const location = useLocation()
@@ -58,7 +60,20 @@ function NotFound() {
   )
 }
 
+// Old studio routes redirect into the workspace shell — and carry the query
+// string with them, so deep-links (?packFont=, ?base=, ?a=&b=) survive.
+function RedirectWithQuery({ to }) {
+  const location = useLocation()
+  const search = location.search
+  const separator = to.includes('?') ? '&' : '?'
+  return <Navigate to={search ? `${to}${separator}${search.slice(1)}` : to} replace />
+}
+
 export default function App() {
+  useEffect(() => {
+    const theme = window.localStorage.getItem('craydl-theme')
+    if (theme) document.documentElement.dataset.theme = theme
+  }, [])
   return (
     <ToastProvider>
       <ShopProvider>
@@ -73,22 +88,24 @@ export default function App() {
           <Route path="/pack" element={<Pack />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order" element={<Order />} />
-          <Route path="/studio" element={<Onboarding />} />
-          <Route path="/studio/deck" element={<Navigate to="/studio/remix" replace />} />
-          <Route path="/studio/effects" element={<Effects />} />
-          <Route path="/studio/original" element={<OriginalFamily />} />
-          <Route path="/studio/brief" element={<FontBrief />} />
-          <Route path="/studio/preview" element={<PreviewStudio />} />
-          <Route path="/studio/merge" element={<FontMerge />} />
+          <Route path="/studio" element={<StudioWorkspace />} />
+          <Route path="/projects" element={<ProjectsDashboard />} />
+          <Route path="/studio/start" element={<Onboarding />} />
+          <Route path="/studio/deck" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
+          <Route path="/studio/effects" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
+          <Route path="/studio/brief" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
+          <Route path="/studio/preview" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
+          <Route path="/studio/merge" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
           <Route path="/studio/canvas" element={<MotionCanvas />} />
+          {/* Internal motion library — not linked from the studio nav (Job 2, Dec 9). Reachable by direct URL only. */}
           <Route path="/studio/motion" element={<MotionLab />} />
           <Route path="/studio/settings" element={<ProjectSettings />} />
-          <Route path="/studio/remix" element={<RemixStudio />} />
-          <Route path="/studio/morph" element={<Navigate to="/studio/motion" replace />} />
-          <Route path="/studio/bench" element={<TypeBench />} />
-          <Route path="/studio/custom" element={<CustomFont />} />
+          <Route path="/studio/remix" element={<RedirectWithQuery to="/studio?panel=basefont" />} />
+          <Route path="/studio/morph" element={<RedirectWithQuery to="/studio/motion" />} />
+          <Route path="/studio/bench" element={<RedirectWithQuery to="/studio?panel=glyphs" />} />
+          <Route path="/studio/custom" element={<RedirectWithQuery to="/studio?panel=export" />} />
           <Route path="/studio/anatomy" element={<Anatomy />} />
-          <Route path="/studio/build" element={<ProofBuild />} />
+          <Route path="/studio/build" element={<RedirectWithQuery to="/studio?panel=export" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>

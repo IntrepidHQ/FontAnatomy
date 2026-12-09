@@ -8,22 +8,22 @@ const SPECS = [
   { id: 'stem', label: 'Stem', part: 'Stem', char: 'R', xr: 0.12, yr: 0.56, shape: 'stem' },
   { id: 'counter', label: 'Counter', part: 'Counter', char: 'R', hole: true, xr: 0.52, yr: 0.4, shape: 'hole' },
   { id: 'bowl', label: 'Bowl', part: 'Bowl', char: 'R', xr: 0.68, yr: 0.3, shape: 'bowl' },
-  { id: 'shoulder', label: 'Shoulder', part: 'Shoulder', char: 'R', xr: 0.68, yr: 0.18, shape: 'shoulder' },
+  { id: 'shoulder', label: 'Shoulder', part: 'Shoulder', char: 'r', xr: 0.62, yr: 0.18, shape: 'shoulder' },
   { id: 'leg', label: 'Leg', part: 'Leg', char: 'R', xr: 0.74, yr: 0.76, shape: 'leg' },
   { id: 'junction', label: 'Junction', part: 'Junction', char: 'R', xr: 0.43, yr: 0.48, shape: 'junction' },
   { id: 'serif', label: 'Serif', part: 'Serif', char: 'R', xr: 0.1, yr: 0.96, shape: 'serif' },
   { id: 'aperture', label: 'Aperture', part: 'Aperture', char: 'a', xr: 0.9, yr: 0.62, shape: 'aperture' },
   { id: 'eye', label: 'Eye', part: 'Eye', char: 'a', hole: true, xr: 0.48, yr: 0.3, shape: 'hole' },
   { id: 'bowl-a', label: 'Bowl / a', part: 'Bowl', char: 'a', xr: 0.42, yr: 0.24, shape: 'bowl-a' },
-  { id: 'terminal', label: 'Terminal', part: 'Terminal', char: 'a', xr: 0.88, yr: 0.55, shape: 'terminal' },
+  { id: 'terminal', label: 'Terminal', part: 'Terminal', char: 'a', xr: 0.82, yr: 0.98, shape: 'terminal' },
   { id: 'descender', label: 'Descender', part: 'Descender', char: 'g', xr: 0.55, yr: 0.03, shape: 'descender' },
   { id: 'tail', label: 'Tail', part: 'Tail', char: 'g', xr: 0.78, yr: 0.9, shape: 'tail' },
 ]
 
-function layout(geometry) {
+function layout(geometry, caseMode = 'upper', showSerif = false) {
   if (!geometry) return null
   const { unitsPerEm, glyphs } = geometry
-  const chars = ['R', 'g', 'a']
+  const chars = caseMode === 'lower' ? ['r', 'g', 'a'] : ['R', 'g', 'a']
   if (chars.some((char) => !glyphs[char])) return null
   const totalAdvance = chars.reduce((sum, char) => sum + glyphs[char].advance, 0)
   const fontSize = Math.max(180, Math.min(340, (W * 0.64 * unitsPerEm) / totalAdvance))
@@ -50,7 +50,9 @@ function layout(geometry) {
       screen: [origins[char] + hole.center[0] * scale, BASELINE + hole.center[1] * scale],
     }
   }
-  const features = SPECS.map((spec) => {
+  const upperIds = new Set(['stem', 'counter', 'bowl', 'leg', 'junction', 'serif', 'descender', 'tail'])
+  const lowerIds = new Set(['shoulder', 'stem', 'aperture', 'eye', 'bowl-a', 'terminal', 'descender', 'tail'])
+  const features = SPECS.filter((spec) => (caseMode === 'lower' ? lowerIds.has(spec.id) : upperIds.has(spec.id)) && (spec.id !== 'serif' || showSerif)).map((spec) => {
     const hole = spec.hole ? holeFor(spec.char) : null
     const anchor = hole?.screen || point(spec.char, spec.xr, spec.yr)
     return { ...spec, anchor, hole }
@@ -68,6 +70,7 @@ function layout(geometry) {
     scale,
     origins,
     baseline: BASELINE,
+    chars,
     features: [...place(left, 'left'), ...place(right, 'right')],
     metrics: [
       { id: 'cap', label: 'Cap height', y: BASELINE + glyphs.R.box.y1 * scale },
@@ -97,7 +100,7 @@ function lineEndX(feature) {
   return feature.side === 'left' ? feature.labelX + 45 : feature.labelX - 45
 }
 
-export function DynamicAnatomyStage({ font, selectedPart, onSelect }) {
+export function DynamicAnatomyStage({ font, selectedPart, onSelect, caseMode = 'upper', showSerif = false }) {
   const [geometry, setGeometry] = useState(null)
   const [status, setStatus] = useState('loading')
   const [hovered, setHovered] = useState(null)
@@ -112,7 +115,7 @@ export function DynamicAnatomyStage({ font, selectedPart, onSelect }) {
     return () => { cancelled = true }
   }, [font])
 
-  const data = useMemo(() => layout(geometry), [geometry])
+  const data = useMemo(() => layout(geometry, caseMode, showSerif), [geometry, caseMode, showSerif])
   const activePart = hovered || selectedPart
 
   if (status === 'error') {
@@ -126,7 +129,7 @@ export function DynamicAnatomyStage({ font, selectedPart, onSelect }) {
     <div className="anatomy-dynamic-stage" onMouseLeave={() => setHovered(null)}>
       <svg className="anatomy-dynamic-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${font.name} anatomy diagram with dynamic part highlights`}>
         <defs>
-          {['R', 'g', 'a'].map((char) => (
+          {data.chars.map((char) => (
             <clipPath key={char} id={`anatomy-clip-${char}`} clipPathUnits="userSpaceOnUse">
               <path d={data.glyphs[char].path} transform={`translate(${data.origins[char]}, ${data.baseline}) scale(${data.scale})`} />
             </clipPath>
@@ -143,7 +146,7 @@ export function DynamicAnatomyStage({ font, selectedPart, onSelect }) {
           </g>
         ))}
 
-        {['R', 'g', 'a'].map((char) => (
+        {data.chars.map((char) => (
           <path key={char} className="anatomy-dynamic-glyph" d={data.glyphs[char].path} transform={`translate(${data.origins[char]}, ${data.baseline}) scale(${data.scale})`} />
         ))}
 

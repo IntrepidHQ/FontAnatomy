@@ -15,15 +15,15 @@ import PixelText from '../components/motion/PixelText.jsx'
 const ROLE_ICONS = { Pressure: Gauge, Proximity: Target, CountUp: Timer, TrueFocus: Focus, Velocity: MoveRight, Decrypt: Binary, Curve: Spline, Warp: ScanEye, Tech: ScanLine, Pixelate: Grid2X2 }
 
 const ROLES = [
-  ['Pressure', 'Variable display', 'Kessel VF'],
-  ['Proximity', 'Optical serif', 'Quarto VF'],
-  ['CountUp', 'Tabular figures', 'Miel / Nunito'],
-  ['TrueFocus', 'Editorial voice', 'Vellum / Instrument'],
+  ['Pressure', 'Variable display', 'Funnel Display'],
+  ['Proximity', 'Optical serif', 'Bodoni Moda'],
+  ['CountUp', 'Tabular figures', 'Nunito Sans'],
+  ['TrueFocus', 'Editorial voice', 'Instrument Serif'],
   ['Velocity', 'Wide display', 'Vantage / Anybody'],
   ['Decrypt', 'Technical texture', 'Relay / Inter'],
   ['Curve', 'Slanted display', 'Siren / Funnel'],
-  ['Warp', 'High-contrast display', 'Quarto / Bodoni'],
-  ['Tech', 'Geometric outline', 'Corso / Syne'],
+  ['Warp', 'High-contrast display', 'Bodoni Moda'],
+  ['Tech', 'Geometric outline', 'Syne'],
   ['Pixelate', 'Outline sampling', 'Any Craydl'],
 ]
 
@@ -47,7 +47,7 @@ export default function MotionLab() {
             <h1>Type that proves it can move.</h1>
             <p>
               A type specimen should show behaviour, not just a static poster. Each effect below is paired with the
-              family trait it makes legible: pressure for Kessel variable display, proximity for Quarto optical serif, odometers
+              family trait it makes legible: pressure for Funnel Display variable display, proximity for Bodoni optical serif, odometers
               for figures, focus for editorial voices, and warp for high-contrast faces.
             </p>
           </div>

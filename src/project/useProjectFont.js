@@ -51,29 +51,31 @@ function cachePut(key, entry) {
 }
 
 async function buildFor(project) {
-  let built
   if (project.merge?.aId && project.merge?.bId) {
-    const merge = await import('../engine/merge.js')
-    built = await merge.buildMergedFont(project.merge.aId, project.merge.bId, project.merge.blend ?? 0.5, {
+    const options = {
       familyName: project.familyName || project.merge.familyName || `Craydl ${project.name || 'Merge'}`,
       fileName: `Craydl-${(project.familyName || project.merge.familyName || project.name || 'Merge').replace(/^Craydl\s+/i, '').replace(/\s+/g, '-')}.otf`,
       mode: project.merge.mode || 'feature',
-    })
+    }
+    const blend = project.merge.blend ?? 0.5
+    const merge = await import('../engine/merge.js')
+    const built = await merge.buildMergedFont(project.merge.aId, project.merge.bId, blend, options)
     built.charCount = built.mapped
     built.kernPairs = built.kernPairs || INJECTED_KERN_PAIRS
     built.sourceKind = 'merge'
-  } else {
-    const remix = await import('../engine/remix.js')
-    const { font } = await remix.loadBaseFont(project.baseId)
-    built = remix.compileRemixFont(project.baseId, font, {
-      ...project.params,
-      glyphEdits: project.glyphEdits || {},
-      familyName: project.familyName || `Craydl ${project.name || 'Project'}`,
-      styleName: project.styleName || 'Regular',
-      fileName: `Craydl-${(project.familyName || project.name || 'Project').replace(/^Craydl\s+/i, '').replace(/\s+/g, '-')}.otf`,
-    })
-    built.sourceKind = 'base'
+    return built
   }
+  const params = {
+    ...project.params,
+    glyphEdits: project.glyphEdits || {},
+    familyName: project.familyName || `Craydl ${project.name || 'Project'}`,
+    styleName: project.styleName || 'Regular',
+    fileName: `Craydl-${(project.familyName || project.name || 'Project').replace(/^Craydl\s+/i, '').replace(/\s+/g, '-')}.otf`,
+  }
+  const remix = await import('../engine/remix.js')
+  const { font } = await remix.loadBaseFont(project.baseId)
+  const built = remix.compileRemixFont(project.baseId, font, params)
+  built.sourceKind = 'base'
   return built
 }
 
@@ -150,7 +152,7 @@ export function useProjectFont(project, { enabled = true } = {}) {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current)
       if (timerRef.current) window.clearTimeout(timerRef.current)
     }
-  }, [project?.baseId, project?.params, project?.glyphEdits, project?.familyName, project?.styleName, project?.name, project?.merge?.aId, project?.merge?.bId, project?.merge?.blend, project?.merge?.familyName, project?.merge?.mode, enabled])
+  }, [project?.baseId, project?.params, project?.glyphEdits, project?.kerning, project?.familyName, project?.styleName, project?.name, project?.merge?.aId, project?.merge?.bId, project?.merge?.blend, project?.merge?.familyName, project?.merge?.mode, enabled])
 
   return { family, buffer, stats, status }
 }

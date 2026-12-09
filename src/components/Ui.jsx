@@ -105,13 +105,23 @@ export function Meter({ value, max = 100, label, className = '' }) {
 export function Segmented({ label, options, value, onChange, className = '', size = 'md' }) {
   return (
     <div className={`segmented segmented-${size} ${className}`.trim()} role="group" aria-label={label}>
-      {options.map((option) => (
+      {options.map((option, index) => (
         <button
           key={option.value}
           type="button"
           className={`segmented-item ${value === option.value ? 'is-active' : ''}`}
           aria-pressed={value === option.value}
+          aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           onClick={() => onChange(option.value)}
+          onKeyDown={(event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+            event.preventDefault()
+            const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1
+            const nextIndex = (index + direction + options.length) % options.length
+            onChange(options[nextIndex].value)
+            const buttons = event.currentTarget.parentElement?.querySelectorAll('button')
+            buttons?.[nextIndex]?.focus()
+          }}
         >
           {option.label}
         </button>

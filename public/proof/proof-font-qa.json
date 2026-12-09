@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-04T22:03:04.055Z",
+  "generatedAt": "2026-12-09T02:21:26.298Z",
   "file": "CraydlProof-Basic-Latin.otf",
   "format": "OpenType/CFF (OTF)",
-  "bytes": 27796,
+  "bytes": 27800,
   "unitsPerEm": 1000,
   "ascent": 750,
   "descent": -250,
@@ -131,7 +131,7 @@
     568
   ],
   "proofCharacters": 65,
-  "kerningPairs": 26,
+  "kerningPairs": 27,
   "contours": 942,
   "points": 7900,
   "glyphIssues": [],

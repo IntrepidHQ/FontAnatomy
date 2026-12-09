@@ -321,7 +321,7 @@ export default function Onboarding() {
                     <strong>length {serifLength.toFixed(2)} · flare {bracket.toFixed(2)} → terminal {terminal}°</strong>
                   </div>
                   <div className="intent-specimen" style={{ fontFamily: "'Funnel Display'", fontWeight: 400, letterSpacing: '-0.04em' }}>
-                    Kessel
+                    Funnel Display
                     <small>HIGH-CONTRAST FLARED · 6 STYLES</small>
                   </div>
                   <p className="step-note">The sliders animate to the preset once, 280ms ease-out. With reduced motion they jump instantly.</p>

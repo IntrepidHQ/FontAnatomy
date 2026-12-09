@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUp, ArrowUpToLine, Bookmark, Link2, Minus, Move, Redo2, RotateCcw, Save, SlidersHorizontal, Spline, Trash2, Undo2 } from 'lucide-react'
+import { AlignCenter, AlignLeft, AlignRight, Check, ArrowDown, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUp, ArrowUpToLine, Bookmark, Link2, Minus, Move, Redo2, RotateCcw, Save, SlidersHorizontal, Spline, Trash2, Undo2 } from 'lucide-react'
 import { BASE_FONTS } from '../engine/base-fonts.js'
 import { Button, Eyebrow } from '../components/Ui.jsx'
 import { ParamRow, StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
@@ -554,10 +554,10 @@ export default function TypeBench() {
             </select>
           </label>
           <button type="button" className={`bench2-switch ${construction ? 'is-on' : ''}`} aria-pressed={construction} onClick={() => setConstruction((value) => !value)}>
-            <span aria-hidden="true" /> Construction
+            {construction ? <Check size={10} aria-hidden="true" /> : <span aria-hidden="true" />} Construction
           </button>
-          <button type="button" className={`bench2-switch ${editMode ? 'is-on' : ''}`} aria-pressed={editMode} onClick={() => setEditMode((value) => !value)}><span aria-hidden="true" /> Point edit</button>
-          <button type="button" className={`bench2-switch ${linkCharacters ? 'is-on' : ''}`} aria-pressed={linkCharacters} onClick={() => setLinkCharacters((value) => !value)}><span aria-hidden="true" /> Link characters</button>
+          <button type="button" className={`bench2-switch ${editMode ? 'is-on' : ''}`} aria-pressed={editMode} onClick={() => setEditMode((value) => !value)}>{editMode ? <Check size={10} aria-hidden="true" /> : <span aria-hidden="true" />} Point edit</button>
+          <button type="button" className={`bench2-switch ${linkCharacters ? 'is-on' : ''}`} aria-pressed={linkCharacters} onClick={() => setLinkCharacters((value) => !value)}>{linkCharacters ? <Check size={10} aria-hidden="true" /> : <span aria-hidden="true" />} Link characters</button>
           <div className="bench2-toolbar-actions">
             <Button variant="dark-secondary" size="sm" onClick={undo} disabled={!canUndo}><Undo2 size={14} aria-hidden="true" /> Undo</Button>
             <Button variant="dark-secondary" size="sm" onClick={redo} disabled={!canRedo}><Redo2 size={14} aria-hidden="true" /> Redo</Button>

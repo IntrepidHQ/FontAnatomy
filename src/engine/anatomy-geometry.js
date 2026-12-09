@@ -124,7 +124,7 @@ export async function loadFontGeometry(font) {
   const opentype = module.Font ? module : module.default
   const parsed = opentype.parse(buffer)
   const glyphs = {}
-  for (const char of ['R', 'g', 'a']) {
+  for (const char of ['R', 'g', 'a', 'r']) {
     const glyph = parsed.charToGlyph(char)
     if (!glyph) continue
     const path = glyph.getPath(0, 0, parsed.unitsPerEm)

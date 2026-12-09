@@ -60,10 +60,6 @@ export function generateProofFont(input = {}) {
     })
   }
 
-  if (input.mono) {
-    const targetWidth = Math.round(glyphStats.reduce((max, entry) => Math.max(max, entry.advanceWidth), 0) * 1.02)
-    for (const glyph of glyphObjects) glyph.advanceWidth = targetWidth
-  }
   const font = new Font({
     familyName,
     styleName,
@@ -103,7 +99,6 @@ export function generateProofFont(input = {}) {
     descender: -250,
     glyphCount: glyphs.length,
     proofCharacters: chars.length,
-    mono: Boolean(input.mono),
     totalContours,
     totalPoints,
     fileBytes: bytes.length,

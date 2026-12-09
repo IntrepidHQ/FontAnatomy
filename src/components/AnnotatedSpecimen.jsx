@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Download, Eraser, NotebookPen } from 'lucide-react'
+import { Check, Download, Eraser, NotebookPen } from 'lucide-react'
+import { Segmented } from './Ui.jsx'
 import { GLOSSARY } from '../data/anatomy.js'
 import { BASE_FONTS } from '../engine/base-fonts.js'
 import { useTypeProject } from '../project/TypeProjectContext.jsx'
@@ -9,12 +10,6 @@ import { DynamicAnatomyStage } from './DynamicAnatomyStage.jsx'
 const NOTES_KEY = 'craydl-anatomy-notes-v1'
 
 const CRAYDL_FONTS = [
-  { id: 'craydl-aperture', name: 'Craydl Aperture', family: "'Craydl Aperture'", file: '/fonts/original/Craydl-Aperture-Regular.otf' },
-  { id: 'craydl-kessel', name: 'Craydl Kessel', family: "'Craydl Kessel'", file: '/fonts/craydl/founding-kessel.otf' },
-  { id: 'craydl-vellum', name: 'Craydl Vellum', family: "'Craydl Vellum'", file: '/fonts/craydl/founding-vellum.otf' },
-  { id: 'craydl-quarto', name: 'Craydl Quarto', family: "'Craydl Quarto'", file: '/fonts/craydl/founding-quarto.otf' },
-  { id: 'craydl-corso', name: 'Craydl Corso', family: "'Craydl Corso'", file: '/fonts/craydl/founding-corso.otf' },
-  { id: 'craydl-miel', name: 'Craydl Miel', family: "'Craydl Miel'", file: '/fonts/craydl/founding-miel.otf' },
 ]
 
 const REFERENCE_FONTS = [
@@ -61,6 +56,8 @@ export function AnnotatedSpecimen() {
   const [fontId, setFontId] = useState('inter')
   const [partName, setPartName] = useState('Counter')
   const [notes, setNotes] = useState(readNotes)
+  const [caseMode, setCaseMode] = useState('upper')
+  const [serifMode, setSerifMode] = useState(false)
 
   const groups = useMemo(() => [
     {
@@ -68,13 +65,14 @@ export function AnnotatedSpecimen() {
       label: 'Google bases',
       fonts: BASE_FONTS.map((entry) => ({ id: entry.id, name: entry.name, family: cssFamily(entry.name), file: entry.file })),
     },
-    { id: 'craydl', label: 'Craydl proofs', fonts: CRAYDL_FONTS },
-    { id: 'current', label: 'Current project', fonts: [{ id: 'current', name: project.name, family: cssFamily(projectFamily || 'Craydl Kessel'), buffer: projectBuffer, file: BASE_FONTS.find((entry) => entry.id === project.baseId)?.file }] },
+    { id: 'current', label: 'Current project', fonts: [{ id: 'current', name: project.name, family: cssFamily(projectFamily || 'Funnel Display'), buffer: projectBuffer, file: BASE_FONTS.find((entry) => entry.id === project.baseId)?.file }] },
     { id: 'study', label: 'Reinterpretations', fonts: REFERENCE_FONTS },
   ], [project.name, projectFamily, projectBuffer, project.baseId])
 
   const allFonts = groups.flatMap((group) => group.fonts)
-  const activeFont = allFonts.find((entry) => entry.id === fontId) || allFonts[0]
+  const selectedFont = allFonts.find((entry) => entry.id === fontId) || allFonts[0]
+  const serifReference = allFonts.find((entry) => entry.id === 'libre-baskerville')
+  const activeFont = serifMode && serifReference ? serifReference : selectedFont
   const activePart = PART_CATALOG.find((entry) => entry.name === partName) || PART_CATALOG[0]
   const fontNotes = notes[activeFont.id] || {}
   const noteValue = fontNotes[activePart.name] || ''
@@ -109,10 +107,10 @@ export function AnnotatedSpecimen() {
     <section className="anatomy-annotated-section" aria-labelledby="annotated-title">
       <div className="anatomy-section-head">
         <div>
-          <p className="eyebrow" id="annotated-title">ANNOTATED VIEW / PER-FONT NOTES</p>
-          <span>Every font in the library. Select a part, then write what this font does.</span>
+          <p className="eyebrow" id="annotated-title">PARTS AND NOTES</p>
+          <span>Click a part. Write a note.</span>
         </div>
-        <span className="anatomy-panel-note">{allFonts.length} fonts · {noteCount} notes</span>
+        
       </div>
 
       <div className="anatomy-font-groups">
@@ -137,25 +135,31 @@ export function AnnotatedSpecimen() {
         ))}
       </div>
 
+      <div className="anatomy-case-controls">
+        <Segmented label="Anatomy case" size="sm" value={caseMode} onChange={setCaseMode} options={[{ value: 'upper', label: 'Uppercase' }, { value: 'lower', label: 'Lowercase' }]} />
+        <button type="button" className={`workspace-toggle ${serifMode ? 'is-active' : ''}`} aria-pressed={serifMode} onClick={() => setSerifMode((value) => !value)}><Check size={12} aria-hidden="true" /> Show serifs</button>
+        <span>{caseMode === 'lower' ? 'The r has a shoulder.' : 'The capital R has a bowl and a leg.'}</span>
+      </div>
+
       <div className="anatomy-annotated-layout">
         <div className="anatomy-annotated-stage-wrap">
-          <DynamicAnatomyStage font={activeFont} selectedPart={activePart.name} onSelect={setPartName} />
-          <p className="anatomy-annotated-caption">Metric guides and callout anchors are calculated from the selected font’s own outlines. Hover a label to highlight the actual part.</p>
+          <DynamicAnatomyStage font={activeFont} selectedPart={activePart.name} onSelect={setPartName} caseMode={caseMode} showSerif={serifMode || activeFont.kind === 'serif'} />
+          <p className="anatomy-annotated-caption">The lines use this font’s real shape. Hover a name to see the part.</p>
         </div>
 
         <aside className="anatomy-notes-panel" aria-labelledby="notes-title">
           <div className="anatomy-notes-head">
-            <div><p className="eyebrow" id="notes-title">NOTES / {activeFont.name}</p><span>{activePart.name}</span></div>
+            <div><p className="eyebrow" id="notes-title">NOTE</p><span>{activePart.name}</span></div>
             <NotebookPen size={15} aria-hidden="true" />
           </div>
           <p className="anatomy-notes-definition">{definition}</p>
           <label className="anatomy-note-field">
-            <span>WHAT DOES THIS FONT DO HERE?</span>
+            <span>YOUR NOTE</span>
             <textarea value={noteValue} onChange={(event) => setNote(event.target.value)} placeholder={`A note about the ${activePart.name.toLowerCase()} in ${activeFont.name}…`} rows={6} />
           </label>
           <div className="anatomy-notes-actions">
             <button type="button" className="text-link" onClick={clearNote} disabled={!noteValue}><Eraser size={11} aria-hidden="true" /> Clear note</button>
-            <button type="button" className="text-link" onClick={exportNotes}><Download size={11} aria-hidden="true" /> Export JSON</button>
+            <button type="button" className="text-link" onClick={exportNotes}><Download size={11} aria-hidden="true" /> Save notes</button>
           </div>
           <div className="anatomy-part-list" aria-label="Parts to annotate">
             {PART_CATALOG.map((part) => (
@@ -165,13 +169,13 @@ export function AnnotatedSpecimen() {
               </button>
             ))}
           </div>
-          <p className="anatomy-notes-help">Notes save automatically in this browser. Export writes the selected font’s notes as JSON.</p>
+          <p className="anatomy-notes-help">Notes save by themselves in this browser.</p>
         </aside>
       </div>
 
       <div className="anatomy-atlas-head">
-        <div><p className="eyebrow">PART ATLAS / EVERY ANATOMICAL TERM</p><span>Each part has a sample, a definition and an editable note for the selected font.</span></div>
-        <span>{PART_CATALOG.length} parts</span>
+        <div><p className="eyebrow">ALL THE PARTS</p><span>Click a part to open its note.</span></div>
+        
       </div>
       <div className="anatomy-atlas">
         {PART_CATALOG.map((part) => (
@@ -180,7 +184,7 @@ export function AnnotatedSpecimen() {
             <strong>{part.name}</strong>
             <small>{part.category}</small>
             <p>{part.copy}</p>
-            <em>{fontNotes[part.name]?.trim() ? 'HAS NOTE' : 'OPEN NOTE'}</em>
+            <em>{fontNotes[part.name]?.trim() ? 'NOTE' : 'ADD'}</em>
           </button>
         ))}
       </div>

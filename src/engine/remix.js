@@ -2,7 +2,7 @@
    outlines, optionally offset weight, and compile a renamed Craydl OTF. */
 import * as fontkit from 'fontkit'
 import ClipperLib from 'clipper-lib'
-import { BASE_BY_ID } from './base-fonts.js'
+import { BASE_BY_ID, getBaseById, getCustomBaseBuffer, restoreCustomBases } from './base-fonts.js'
 import { injectKernTable } from './kern.js'
 import { applyFontEffects } from './font-effects.js'
 
@@ -12,9 +12,19 @@ export const REMIX_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 
 export async function loadBaseFont(baseId) {
   if (CACHE.has(baseId)) return CACHE.get(baseId)
-  const base = BASE_BY_ID[baseId]
+  const base = getBaseById(baseId)
   if (!base) throw new Error(`Unknown base font: ${baseId}`)
   const promise = (async () => {
+    // A user-uploaded base has no URL to fetch: compile from its stored bytes.
+    if (base.custom) {
+      let buffer = getCustomBaseBuffer(baseId)
+      if (!buffer) {
+        await restoreCustomBases()
+        buffer = getCustomBaseBuffer(baseId)
+      }
+      if (!buffer) throw new Error(`Could not load ${base.name} — the uploaded font is no longer stored in this browser.`)
+      return { base, font: fontkit.create(new Uint8Array(buffer)) }
+    }
     const response = await fetch(base.file)
     if (!response.ok) throw new Error(`Could not load ${base.name}`)
     const buffer = await response.arrayBuffer()
@@ -24,8 +34,29 @@ export async function loadBaseFont(baseId) {
   return promise
 }
 
+// Raw bytes for one base, for the compile worker. House bases are fetched
+// (browser-cached); uploaded bases come from the registry. The returned
+// buffer is a fresh copy for custom bases, so transferring it to the worker
+// never detaches the registry's own bytes.
+export async function loadBaseBytes(baseId) {
+  const base = getBaseById(baseId)
+  if (!base) throw new Error(`Unknown base font: ${baseId}`)
+  if (base.custom) {
+    let buffer = getCustomBaseBuffer(baseId)
+    if (!buffer) {
+      await restoreCustomBases()
+      buffer = getCustomBaseBuffer(baseId)
+    }
+    if (!buffer) throw new Error(`Could not load ${base.name} — the uploaded font is no longer stored in this browser.`)
+    return buffer.slice(0)
+  }
+  const response = await fetch(base.file)
+  if (!response.ok) throw new Error(`Could not load ${base.name}`)
+  return response.arrayBuffer()
+}
+
 export function baseFontFromBuffer(baseId, buffer) {
-  const base = BASE_BY_ID[baseId]
+  const base = getBaseById(baseId)
   if (!base) throw new Error(`Unknown base font: ${baseId}`)
   return { base, font: fontkit.create(new Uint8Array(buffer)) }
 }
@@ -241,12 +272,13 @@ export function remixGlyphs(baseId, font, params = {}) {
       return [x + ((prev[0] + next[0]) / 2 - x) * curve * 0.18, y + ((prev[1] + next[1]) / 2 - y) * curve * 0.18]
     }))
     if (offsetDelta) out = offsetContours(out, offsetDelta, roundness)
-    const nativeSerif = BASE_BY_ID[baseId]?.kind === 'serif'
+    const nativeSerif = getBaseById(baseId)?.kind === 'serif'
     if (serifs && !nativeSerif) out = addSerifs(out, serifs, serifLength, serifThickness)
     const override = params.glyphEdits?.[char]
     if (override?.contours?.length) out = override.contours.map((contour) => contour.map(([x, y]) => [x, y]))
     let handles = override?.handles || null
-    const baseAdvance = override?.advanceWidth ?? (glyph.advanceWidth * scale * width + tracking)
+    const wordExtra = char === ' ' ? (params.wordSpace ?? 0) * 1000 : 0
+    const baseAdvance = override?.advanceWidth ?? (glyph.advanceWidth * scale * width + tracking + wordExtra)
     const effectValues = {
       squeezeX: params.squeezeX,
       squeezeY: params.squeezeY,
@@ -312,15 +344,14 @@ function toPath(contours, handles) {
 
 export function compileRemixFont(baseId, baseFont, params = {}) {
   const result = remixGlyphs(baseId, baseFont, params)
-  const baseName = BASE_BY_ID[baseId]?.name || 'an OFL font'
+  const baseName = getBaseById(baseId)?.name || 'an OFL font'
   result.baseName = baseName
   const glyphs = [new opentype.Glyph({ name: '.notdef', advanceWidth: 600, path: new opentype.Path() })]
-  const monoWidth = params.mono ? Math.max(...result.glyphs.map((entry) => entry.advanceWidth)) : 0
   for (const entry of result.glyphs) {
     glyphs.push(new opentype.Glyph({
       name: entry.name,
       unicode: entry.unicode,
-      advanceWidth: params.mono ? Math.round(monoWidth * 1.02) : entry.advanceWidth,
+      advanceWidth: entry.advanceWidth,
       path: toPath(entry.contours, entry.handles),
     }))
   }
@@ -345,7 +376,7 @@ export function compileRemixFont(baseId, baseFont, params = {}) {
     names.description = { en: `Craydl remix based on ${result.baseName || 'an OFL font'}. 65-character vector proof.` }
   }
   const raw = otFont.toArrayBuffer()
-  const kerning = injectKernTable(raw, glyphs)
+  const kerning = injectKernTable(raw, glyphs, params.kerning || {})
   const bytes = new Uint8Array(kerning.buffer)
   const fileName = params.fileName || `Craydl-${familyName.replace(/\s+/g, '-')}.otf`
   return {

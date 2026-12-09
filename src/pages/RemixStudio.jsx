@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, Redo2, RotateCcw, Save, Shuffle, Sparkles, Undo2 } from 'lucide-react'
-import { BASE_FONTS } from '../engine/base-fonts.js'
+import { Download, Redo2, RotateCcw, Save, Shuffle, Sparkles, Undo2, Upload } from 'lucide-react'
+import { getBaseById, listAllBases, registerFontFile, subscribeCustomBases } from '../engine/base-fonts.js'
+import { ALL_FONTS } from '../data/packs.js'
 import { Button, Eyebrow } from '../components/Ui.jsx'
 import { ParamRow, StudioHeader, StudioLinkBar } from '../components/Studio.jsx'
 import { VARIABLE_FAMILIES } from '../data/variable.js'
-import { REMIX_GROUPS as GROUPS, REMIX_PARAMETERS as PARAMS, REMIX_PRESETS as PRESETS, cleanName } from '../project/params.js'
+import { DEFAULT_REMIX_PARAMS, REMIX_GROUPS as GROUPS, REMIX_PARAMETERS as PARAMS, REMIX_PRESETS as PRESETS, cleanName } from '../project/params.js'
 import { useTypeProject } from '../project/TypeProjectContext.jsx'
 import { useProjectFont } from '../project/useProjectFont.js'
 import { dnaToProject, readPendingDna } from '../project/dna.js'
@@ -44,6 +45,10 @@ export default function RemixStudio() {
   const [previewText, setPreviewText] = useState('Make it yours.')
   const dnaHandled = useRef(false)
   const queryHandled = useRef(false)
+  // Uploaded fonts arrive after first paint (and survive reloads via
+  // IndexedDB): re-render the base strip when the registry changes.
+  const [bases, setBases] = useState(() => listAllBases())
+  useEffect(() => subscribeCustomBases(() => setBases(listAllBases())), [])
   const [locked, setLocked] = useState(() => {
     try { return new Set(JSON.parse(window.localStorage.getItem('craydl-param-locks') || '[]')) } catch { return new Set() }
   })
@@ -62,6 +67,19 @@ export default function RemixStudio() {
   const chooseBase = (nextBase) => {
     chooseProjectBase(nextBase.id)
     setMessage(`Base set to ${nextBase.name}. The shared project now follows this base.`)
+  }
+
+  // Your own font becomes a real base: the remix engine compiles from
+  // the uploaded file, and it is stored so it survives a reload.
+  const handleUpload = async (file) => {
+    if (!file) return
+    try {
+      const entry = await registerFontFile(file)
+      chooseProjectBase(entry.id)
+      setMessage(`${entry.name} is now your base. Move the controls — the remix builds from your font, and it exports as a real OTF.`)
+    } catch (error) {
+      setMessage(error?.message || 'That file could not be used as a base.')
+    }
   }
 
   const applyPreset = (preset) => {
@@ -104,13 +122,27 @@ export default function RemixStudio() {
   useEffect(() => {
     if (queryHandled.current) return
     queryHandled.current = true
-    const requested = new URLSearchParams(window.location.search).get('base')
-    const found = BASE_FONTS.find((entry) => entry.id === requested)
+    const query = new URLSearchParams(window.location.search)
+    const requested = query.get('base')
+    // A pack-family deep-link (?packFont=vellum): the family's own base
+    // plus its remix DNA and name, so the studio opens showing that family.
+    const packFont = ALL_FONTS.find((entry) => entry.id === query.get('packFont'))
+    if (packFont) {
+      const packBase = getBaseById(packFont.baseId)
+      if (packBase) {
+        chooseProjectBase(packBase.id)
+        updateParams({ ...DEFAULT_REMIX_PARAMS, ...(packFont.remix || {}) })
+        updateProject({ name: packFont.name, familyName: '', merge: null })
+        setMessage(`${packFont.name} loaded — ${packBase.name} base with the ${packFont.name} remix. Move the controls to make it yours.`)
+      }
+      return
+    }
+    const found = getBaseById(requested)
     if (found) {
       chooseProjectBase(found.id)
       setMessage(`Suggested base loaded: ${found.name}.`)
     }
-  }, [chooseProjectBase])
+  }, [chooseProjectBase, updateParams, updateProject])
 
   useEffect(() => {
     if (dnaHandled.current) return
@@ -160,7 +192,7 @@ export default function RemixStudio() {
         statuses={[status === 'ready' ? 'ready' : status === 'error' ? 'failed' : 'draft']}
         actions={(
           <div className="studio-top-actions">
-            <Button as={Link} to="/studio/bench" variant="dark-secondary" size="sm">Type Bench</Button>
+            <Button as={Link} to="/studio?panel=glyphs" variant="dark-secondary" size="sm">Glyphs</Button>
             <Button as={Link} to="/studio/build" variant="light" size="sm">Build proof</Button>
           </div>
         )}
@@ -172,9 +204,9 @@ export default function RemixStudio() {
             <Eyebrow>BASE REMIX — GOOGLE FONT → CRAYDL FAMILY</Eyebrow>
             <h1>Start with a base. Make it yours.</h1>
             <p>
-              Choose an OFL Google font, rename the family, then move twenty-three vector controls.
-              The base outlines stay intact underneath; thickness, width, serifs, spacing and
-              construction are rebuilt into a new OTF.
+              Choose an OFL Google font — or upload a font you already love — rename the family,
+              then move twenty-three vector controls. The base outlines stay intact underneath;
+              thickness, width, serifs, spacing and construction are rebuilt into a new OTF.
             </p>
           </div>
           <div className="remix-head-meta">
@@ -192,8 +224,8 @@ export default function RemixStudio() {
           </div>
         ) : null}
 
-        <div className="remix-base-strip" role="group" aria-label="Choose a Google base font">
-          {BASE_FONTS.map((entry) => (
+        <div className="remix-base-strip" role="group" aria-label="Choose a base font">
+          {bases.map((entry) => (
             <button
               type="button"
               key={entry.id}
@@ -201,12 +233,25 @@ export default function RemixStudio() {
               aria-pressed={entry.id === base.id}
               onClick={() => chooseBase(entry)}
             >
-              <span>{entry.kind}</span>
-              <span className="remix-base-preview" style={{ fontFamily: `'${entry.name}'` }} aria-hidden="true">Aa</span>
+              <span>{entry.custom ? 'Your font' : entry.kind}</span>
+              <span className="remix-base-preview" style={{ fontFamily: entry.previewFamily ? `'${entry.previewFamily}'` : `'${entry.name}'` }} aria-hidden="true">Aa</span>
               <strong>{entry.name}</strong>
               <small>{entry.note}</small>
             </button>
           ))}
+          <label className="remix-base is-upload" title="Upload your own font as a remix base">
+            <span>Your font</span>
+            <span className="remix-base-preview" aria-hidden="true"><Upload size={20} /></span>
+            <strong>Upload a font</strong>
+            <small>OTF · TTF · WOFF2 — becomes a real base</small>
+            <input
+              type="file"
+              accept=".otf,.ttf,.woff2"
+              className="remix-base-upload-input"
+              aria-label="Upload your own font as a remix base"
+              onChange={(event) => { handleUpload(event.target.files?.[0]); event.target.value = '' }}
+            />
+          </label>
         </div>
 
         <div className="remix-preset-row">

@@ -9,12 +9,6 @@ import { BASE_FONTS } from '../engine/base-fonts.js'
 
 const BUILTINS = [
   ...BASE_FONTS.map((entry) => ({ id: `google-${entry.id}`, name: `Google · ${entry.name}`, family: entry.name, weight: 400, file: entry.file, status: 'GOOGLE BASE' })),
-  { id: 'aperture', name: 'Craydl Aperture', family: 'Craydl Aperture', weight: 400, file: '/fonts/original/Craydl-Aperture-Regular.otf', status: 'STUDIO PROOF' },
-  { id: 'kessel', name: 'Craydl Kessel', family: 'Craydl Kessel', weight: 400, file: '/fonts/craydl/founding-kessel.otf', status: 'PROOF' },
-  { id: 'vellum', name: 'Craydl Vellum', family: 'Craydl Vellum', weight: 400, file: '/fonts/craydl/founding-vellum.otf', status: 'PROOF' },
-  { id: 'quarto', name: 'Craydl Quarto', family: 'Craydl Quarto', weight: 400, file: '/fonts/craydl/founding-quarto.otf', status: 'PROOF' },
-  { id: 'corso', name: 'Craydl Corso', family: 'Craydl Corso', weight: 400, file: '/fonts/craydl/founding-corso.otf', status: 'PROOF' },
-  { id: 'miel', name: 'Craydl Miel', family: 'Craydl Miel', weight: 400, file: '/fonts/craydl/founding-miel.otf', status: 'PROOF' },
 ]
 
 const TEMPLATES = [
@@ -310,7 +304,7 @@ export default function PreviewStudio() {
 
   const active = sources.find((entry) => entry.id === sourceId) || sources[0]
   const format = FORMATS.find((entry) => entry.id === formatId) || FORMATS[0]
-  const family = active?.family || 'Craydl Kessel'
+  const family = active?.family || 'Funnel Display'
   const name = active?.name || 'Craydl'
   const weight = active?.weight || 400
 
